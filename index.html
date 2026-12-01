@@ -113,6 +113,8 @@ h3{color:var(--c);margin:18px 0 8px;font-size:18px;border-bottom:3px solid var(-
 <div id="bobot"></div>
 <p id="total" aria-live="polite"></p>
 <h2>Kunci jawaban</h2>
+<label class="btn">Scan kunci dari foto LJK yang sudah diisi (opsional)<input id="fkunci" type="file" accept="image/*" hidden></label>
+<p id="pkunci" role="status"></p>
 <div id="kunci"></div>
 </section>
 <section id="p3" hidden>
@@ -179,7 +181,7 @@ const TIPE=['PG','PG kompleks','Menjodohkan','Benar salah','Uraian'], KEY0='ljk-
 // Isi dengan OAuth Client ID Anda
 const CLIENT_ID='841336633927-0hsns0v8edqsrg377ddnlj9b1h2o4m13.apps.googleusercontent.com';
 // Sambungan Supabase (kunci publik memang boleh ada di aplikasi). Isi di sini, atau isi lewat layar menu sekali saja.
-const SB_URL='ISI_PROJECT_URL', SB_KUNCI='ISI_KUNCI_PUBLIK';
+const SB_URL='https://xecxpxgwmhnputeykehy.supabase.co', SB_KUNCI='sb_publishable_ENNmZrgxqxPxsKyoK_g1NA_PFNGtO1N';
 let SAMBUNG={};try{SAMBUNG=JSON.parse(localStorage.getItem('ljk-sambung'))||{}}catch(e){}
 const sbU=SAMBUNG.u||SB_URL, sbK=SAMBUNG.k||SB_KUNCI;
 const sb=(window.supabase&&/^https:\/\//.test(sbU)&&sbK.length>20)?supabase.createClient(sbU,sbK,{auth:{persistSession:true,autoRefreshToken:true}}):null;
@@ -575,6 +577,24 @@ $('#banyak').onchange=async e=>{
     catch(x){gagal++}
   }
   if(gagal)alert(gagal+' foto tidak bisa dibuka dan dilewati.');
+};
+// Scan kunci jawaban: satu lembar LJK diisi jawaban benar, difoto, lalu dibaca seperti lembar siswa
+$('#fkunci').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const p=$('#pkunci');
+  if(!ADA_KUNCI)return p.textContent='Simpan API key Gemini dulu di halaman 1 (bagian Akun).';
+  if(Object.keys(S.kunci).length&&!confirm('Kunci jawaban yang sudah terisi akan diganti hasil scan. Lanjutkan?'))return;
+  const t0=Date.now(),tm=setInterval(()=>{p.textContent='Membaca kunci... '+Math.round((Date.now()-t0)/1000)+' dtk'},1000);
+  p.textContent='Membaca kunci...';
+  try{
+    const r=await panggilAI(await muatFile(f),()=>false,()=>{});
+    if(!r)return;
+    S.kunci=r.J;simpan();
+    document.querySelectorAll('#kunci .box').forEach(x=>tandai(x,S.kunci));
+    const k=kosong().length;
+    p.textContent=`Terbaca ${Object.keys(r.J).length} jawaban kunci. `+(k?`Masih kosong di ${k} nomor, lengkapi manual. `:'Semua nomor objektif terisi. ')+'Cocokkan dengan foto, ketuk tombol untuk memperbaiki.';
+  }catch(x){p.textContent='Gagal membaca kunci: '+x.message+'. Isi manual.'}
+  finally{clearInterval(tm)}
 };
 $('#antre').onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.b){const x=ANTRE.find(a=>a.id==b.dataset.b);
