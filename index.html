@@ -487,7 +487,8 @@ async function panggilAI(dataUrl,batal,lapor){
   const gambar=await untukAI(dataUrl);
   if(batal())return null;
   if(!sb)throw new Error('sambungan Supabase belum diatur');
-  const {data:d,error}=await sb.functions.invoke('baca-ljk',{body:{gambar:gambar.split(',')[1],jumlah:jml}});
+  const habis=new Promise((_,no)=>setTimeout(()=>no(new Error('terlalu lama (lebih dari 75 detik), coba Baca ulang')),75000));
+  const {data:d,error}=await Promise.race([sb.functions.invoke('baca-ljk',{body:{gambar:gambar.split(',')[1],jumlah:jml}}),habis]);
   if(batal())return null;
   if(error){
     let m=error.message||'gagal menghubungi server';
@@ -500,12 +501,13 @@ async function panggilAI(dataUrl,batal,lapor){
     for(const i of ids(n)){const v=sah(n,jw[i]);if(v)J2[i]=v}}
   return {d,J:J2};
 }
-const pesanBaca=(d,isi)=>`Terbaca: kelas ${normKelas(d.kelas)||'-'}. ${isi} jawaban terisi otomatis.`+
+const pesanBaca=(d,isi)=>`Terbaca: kelas ${normKelas(d.kelas)||'-'}. ${isi} jawaban terisi otomatis${d.ms?' ('+Math.round(d.ms/1000)+' dtk)':''}.`+
   (d.kelas&&!cocokKelas(normKelas(d.kelas))?` PERHATIAN: pengaturan ujian untuk ${labelKelas()}.`:'')+' Cocokkan dengan foto.';
 async function bacaIdentitas(timpa){
   const info=t=>$('#baca').textContent=t,k=ADA_KUNCI,ini=foto;kelasFoto='';
   if(!k)return info('Simpan API key Gemini di bagian Akun (halaman 1) agar identitas dan jawaban terbaca otomatis.');
   if(timpa&&Object.keys(J).length&&!confirm('Jawaban yang sudah terisi akan diganti hasil baca ulang. Lanjutkan?'))return;
+  const t0=Date.now(),tm=setInterval(()=>{if(ini===foto)info('Membaca identitas dan jawaban... '+Math.round((Date.now()-t0)/1000)+' dtk')},1000);
   info('Membaca identitas dan jawaban...');
   try{
     const r=await panggilAI(ini,()=>ini!==foto,info);
@@ -519,6 +521,7 @@ async function bacaIdentitas(timpa){
     document.querySelectorAll('#jawab .box').forEach(x=>tandai(x,J));total();
     info(pesanBaca(d,isi));
   }catch(e){if(ini===foto)info('Gagal membaca otomatis: '+e.message+'. Isi manual.')}
+  finally{clearInterval(tm)}
 }
 $('#kelasS').onchange=e=>e.target.value=normKelas(e.target.value);
 $('#bacaulang').onclick=()=>bacaIdentitas(true);
@@ -543,7 +546,7 @@ function simpanDraft(){
   if(x){x.J=J;x.U=U;x.nama=$('#nama').value;x.nomor=$('#nomor').value;x.kelasFoto=normKelas($('#kelasS').value);x.status='siap'}
 }
 async function proses(){
-  if(jalan>=2)return;jalan++;
+  if(jalan>=3)return;jalan++;
   try{for(;;){
     const x=ANTRE.find(a=>a.status=='menunggu');if(!x)break;
     x.status='membaca';gambarAntre();
