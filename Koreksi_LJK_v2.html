@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
+<title>Koreksi LJK - SMP IT Hayatan Thayyibah</title>
+<style>
+:root{color-scheme:light dark;--bg:#eef3ef;--card:#fff;--ink:#14261d;--line:#9bb0a3;--main:#0f6b45;--pen:#c22f2f}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1813;--card:#17241d;--ink:#e6efe9;--line:#456052;--main:#4cc38a;--pen:#ff7b72}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:env(safe-area-inset-top) 0 90px}
+header,main{max-width:560px;margin:auto;padding:12px 16px}
+header{border-bottom:3px double var(--main)}
+h1{font-size:20px;margin:0}h2{font-size:17px}
+label{display:block;margin-top:10px;font-size:14px}
+input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);font:inherit}
+.q{background:var(--card);border:1px solid var(--line);padding:10px;margin-bottom:8px}
+.row{display:flex;gap:8px;align-items:center;margin-top:6px}
+.row>span{width:24px}
+.box{display:flex;flex:1}
+.box button{flex:1;min-height:40px;border:1px solid var(--ink);margin-left:-1px;background:none;color:var(--ink);font:inherit}
+.box button[aria-pressed=true]{color:var(--pen);font-weight:700;background:linear-gradient(to top right,transparent 47%,var(--pen) 48% 52%,transparent 53%),linear-gradient(to bottom right,transparent 47%,var(--pen) 48% 52%,transparent 53%)}
+#total{color:var(--pen);font-weight:700}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+nav button{flex:1;padding:12px;border:0;border-radius:4px;background:var(--main);color:var(--bg);font:600 16px system-ui}
+video,#foto img{width:100%;display:block;background:#000}
+#foto{position:sticky;top:env(safe-area-inset-top,0px);max-height:42vh;overflow:auto;z-index:2;border:1px solid var(--line)}
+#foto.zoom img{width:230%}
+.btn{width:100%;padding:12px;margin-top:8px;border:1px solid var(--main);border-radius:4px;background:var(--card);color:var(--ink);font:inherit;display:block;text-align:center}
+#nilai{font-size:32px;color:var(--pen);font-weight:700}
+[hidden]{display:none!important}
+
+:root{--bg:#f0f4ff;--card:#fff;--ink:#17204a;--line:#c5cdf0;--main:#3943c6;--on:#fff;--pen:#d3204f;--c0:#1769e0;--c1:#8a3ffc;--c2:#d85a00;--c3:#d6247a;--c4:#00856f}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1230;--card:#1b1f45;--ink:#eef0ff;--line:#3d4480;--main:#9aa5ff;--on:#10143a;--pen:#ff7d9e;--c0:#72aaff;--c1:#bd95ff;--c2:#ffa45c;--c3:#ff80bd;--c4:#4fd6bd}}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif}
+header{max-width:none;background:#3943c6;color:#fff;border:0;border-bottom:8px solid transparent;border-image:linear-gradient(90deg,#1769e0 20%,#8a3ffc 0 40%,#f07018 0 60%,#e83e8c 0 80%,#00a88c 0) 1;padding:18px max(16px,calc(50% - 264px))}
+h1{font-size:28px;font-weight:800}h2{color:var(--main);font-weight:800}
+#langkah{display:flex;gap:6px;list-style:none;padding:0;margin:14px 0 0;font-size:12px;font-weight:600}
+#langkah li{flex:1;padding:7px 4px;text-align:center;border-radius:20px;background:#ffffff2b}
+[data-hal="1"] #langkah li:nth-child(1),[data-hal="2"] #langkah li:nth-child(2),[data-hal="3"] #langkah li:nth-child(3){background:#ffd43b;color:#17204a}
+input,select{border:2px solid var(--line);border-radius:10px}
+:focus-visible{outline:3px solid #f0a000;outline-offset:2px}
+#p1,#gs{background:var(--card);padding:2px 14px 16px;border-radius:16px;margin-bottom:14px}
+.q{--c:var(--c0);border:0;border-left:8px solid var(--c);border-radius:12px;padding:12px}
+.q>b{color:var(--c)}.t1{--c:var(--c1)}.t2{--c:var(--c2)}.t3{--c:var(--c3)}.t4{--c:var(--c4)}
+.box{gap:6px}.box button{border:2px solid var(--c,var(--main));border-radius:10px;margin:0;font-weight:600}
+.box button[aria-pressed=true]{color:var(--card);background:var(--c,var(--main));font-weight:800}
+.btn{border:2px solid var(--main);border-radius:12px;color:var(--main);font-weight:600}
+#jepret{background:#ffd43b;border-color:#ffd43b;color:#17204a;font-weight:800;font-size:18px}
+video,#foto{border-radius:14px}
+#nilai{display:inline-block;background:var(--pen);color:var(--card);border-radius:16px;padding:4px 20px;font-weight:800}
+#total,#jml{background:var(--card);color:var(--ink);padding:12px;border-radius:12px;border:2px solid var(--line)}
+nav button{border-radius:12px;color:var(--on);font-family:inherit;font-weight:800}
+h3{color:var(--c);margin:18px 0 8px;font-size:18px;border-bottom:3px solid var(--c)}
+#tab{display:flex;gap:6px;max-width:560px;margin:10px auto 0;padding:0 16px}
+#tab button{flex:1;padding:10px 4px;border:2px solid var(--main);border-radius:12px;background:var(--card);color:var(--main);font-family:inherit;font-weight:800;font-size:14px}
+#tab button[aria-pressed=true]{background:var(--main);color:var(--on)}
+#lap{max-width:560px;margin:auto;padding:12px 16px 40px}
+#lap .btn:disabled,#lap button:disabled,#antre .btn:disabled{opacity:.5}
+.tbl{overflow-x:auto}
+#lap table{width:100%;border-collapse:collapse;font-size:13px}
+#lap th,#lap td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+#lap th{color:var(--main)}
+.kartu{display:flex;flex-direction:column;align-items:center;gap:2px;padding:18px 12px;font-size:18px}
+.kartu small{opacity:.7;font-size:12px}.kartu.akhir{border-width:5px}
+#kirim,#masuk2,#masuk3,#kirimKelas,#kirimSemua,#status2{display:none!important}
+</style>
+</head>
+<body data-hal="1">
+<header><h1>Koreksi LJK</h1><div>SMP IT Hayatan Thayyibah</div><div id="akunatas"></div><ol id="langkah"><li>Identitas</li><li>Bobot dan kunci</li><li>Scan LJK</li></ol></header>
+<div id="tab"><button type="button" data-v="scan" aria-pressed="true">Scan</button><button type="button" data-v="rekap" aria-pressed="false">Rekap</button><button type="button" data-v="nilai" aria-pressed="false">Nilai</button><button type="button" data-v="analisis" aria-pressed="false">Analisis</button></div>
+<section id="login" style="max-width:560px;margin:auto;padding:16px">
+<h2>Siapa yang memakai?</h2>
+<div id="kartu"></div>
+<form id="pinf" hidden>
+<p id="pinnama"></p>
+<label>PIN 6 angka<input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></label>
+<button type="submit" class="btn" id="pinok">Masuk</button>
+<button type="button" class="btn" id="pinbatal">Kembali</button>
+</form>
+<div id="sambung" hidden>
+<p>Sambungan ke Supabase belum diatur di HP ini. Isi sekali saja.</p>
+<label>Project URL<input id="su" placeholder="https://xxxx.supabase.co" autocapitalize="off"></label>
+<label>Kunci publik (anon / publishable)<input id="sk" autocapitalize="off" autocomplete="off"></label>
+<button type="button" class="btn" id="simpansambung">Simpan sambungan</button>
+</div>
+<p id="pesanlogin" role="status"></p>
+</section>
+<main>
+<form id="p1">
+<h2>Identitas ujian</h2>
+<label>Nama sekolah<input name="sekolah" value="SMP IT Hayatan Thayyibah" readonly></label>
+<label>Nama ujian<input name="ujian" value="PSAS Ganjil" required></label>
+<label>Tahun pelajaran<input name="tahun" value="2026/2027" required></label>
+<label>Mata pelajaran<input name="mapel" required></label>
+<label>Kelas<select name="kelasPil"><option value="7*">Kelas 7 (semua kelas 7)</option><option value="8*">Kelas 8 (semua kelas 8)</option><option value="9*" selected>Kelas 9 (semua kelas 9)</option><option value="isi">Isi sendiri</option></select></label>
+<label id="kelasIsiL" hidden>Nama kelas<input name="kelasIsi" placeholder="9A"></label>
+<label>Guru mapel<input name="guru"></label>
+<label>Tanggal ujian<input name="tanggal" type="date" required></label>
+<label>Jumlah soal<select name="jumlah"></select></label>
+</form>
+<section id="gs"><h2>Akun</h2>
+<p id="siapa"></p>
+<button type="button" class="btn" id="keluar">Ganti user / keluar</button>
+<h2>API key Gemini</h2>
+<p id="statuskunci" role="status"></p>
+<label>API key Gemini milik Anda<input id="gkey" type="password" autocomplete="off" autocapitalize="off"></label>
+<button type="button" class="btn" id="simpankunci">Simpan API key</button>
+</section>
+<section id="p2" hidden>
+<h2>Bobot nilai per soal</h2>
+<div id="bobot"></div>
+<p id="total" aria-live="polite"></p>
+<h2>Kunci jawaban</h2>
+<div id="kunci"></div>
+</section>
+<section id="p3" hidden>
+<p id="jml"></p>
+<p id="status" role="status"></p>
+<h2>Rekap lembar tersimpan</h2>
+<p>Ketuk satu lembar untuk memeriksa ulang jawaban dan nilai akhirnya.</p>
+<div id="rekap"></div>
+<button class="btn" id="masuk2">Sambungkan akun Google</button>
+<button class="btn" id="kirim">Kirim semua ke Google Sheet</button>
+<div id="kamera">
+<p id="pesan" role="status"></p>
+<label class="btn" id="jepret">Ambil foto<input id="file" type="file" accept="image/*" capture="environment" hidden></label>
+<label class="btn">Upload banyak foto LJK (galeri / file)<input id="banyak" type="file" accept="image/*" multiple hidden></label>
+<div id="antre"></div>
+</div>
+<div id="review" hidden>
+<div id="foto" title="Ketuk untuk memperbesar"><img id="img" alt="Foto LJK"></div>
+<div class="row"><button type="button" class="btn" id="putarkiri" style="margin:0;flex:1">↺ Putar kiri</button><button type="button" class="btn" id="putarkanan" style="margin:0;flex:1">Putar kanan ↻</button></div>
+<p id="baca" role="status"></p>
+<button type="button" class="btn" id="bacaulang">Baca ulang dengan AI</button>
+<label>Nama siswa<input id="nama"></label>
+<label>Nomor peserta<input id="nomor" inputmode="numeric"></label>
+<label>Kelas siswa<input id="kelasS" placeholder="9A"></label>
+<p>Mata pelajaran, ujian, dan tahun mengikuti identitas ujian di awal.</p>
+<p>Jawaban terbaca otomatis dari foto. Cocokkan dengan foto, ketuk huruf untuk memperbaiki bila ada yang salah.</p>
+<div id="jawab"></div>
+<p>Nilai <span id="nilai">0</span></p>
+<button class="btn" id="ulang">Foto ulang</button>
+</div>
+</section>
+</main>
+<section id="lap" hidden>
+<label>Ujian<select id="fUjian"></select></label>
+<label>Kelas<select id="fKelas"></select></label>
+<div id="vrekap" hidden>
+<h2>Rekap LJK tersimpan</h2>
+<p id="ringkas" role="status"></p>
+<div id="daftar"></div>
+<h2>Penyimpanan online</h2><p>Tahap berikutnya: lembar tersimpan otomatis ke akun Anda di Supabase. Untuk sekarang lembar tersimpan di HP ini.</p>
+<p id="status2" role="status"></p>
+<button type="button" class="btn" id="masuk3">Sambungkan akun Google</button>
+<button type="button" class="btn" id="kirimKelas">Kirim kelas ini</button>
+<button type="button" class="btn" id="kirimSemua">Kirim semua kelas sekaligus</button>
+</div>
+<div id="vnilai" hidden>
+<h2>Unduh nilai siswa</h2>
+<p id="ketNilai" role="status"></p>
+<button type="button" class="btn" id="nilaiXlsx" data-unduh>Unduh nilai (xlsx)</button>
+<button type="button" class="btn" id="nilaiPdf" data-unduh>Unduh nilai (PDF)</button>
+<p>Pilih "Semua kelas" untuk nilai total, atau pilih satu kelas untuk nilai per kelas.</p>
+</div>
+<div id="vanalisis" hidden>
+<h2>Analisis butir soal</h2>
+<p id="ketAnalisis" role="status"></p>
+<div class="tbl" id="tabelAnalisis"></div>
+<button type="button" class="btn" id="analisisPdf" data-unduh>Unduh analisis butir soal (PDF)</button>
+</div>
+</section>
+<nav><button id="back" hidden>Kembali</button><button id="next">Lanjut</button></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script>
+const TIPE=['PG','PG kompleks','Menjodohkan','Benar salah','Uraian'], KEY0='ljk-c';
+// Isi dengan OAuth Client ID Anda
+const CLIENT_ID='841336633927-0hsns0v8edqsrg377ddnlj9b1h2o4m13.apps.googleusercontent.com';
+// Sambungan Supabase (kunci publik memang boleh ada di aplikasi). Isi di sini, atau isi lewat layar menu sekali saja.
+const SB_URL='ISI_PROJECT_URL', SB_KUNCI='ISI_KUNCI_PUBLIK';
+let SAMBUNG={};try{SAMBUNG=JSON.parse(localStorage.getItem('ljk-sambung'))||{}}catch(e){}
+const sbU=SAMBUNG.u||SB_URL, sbK=SAMBUNG.k||SB_KUNCI;
+const sb=(window.supabase&&/^https:\/\//.test(sbU)&&sbK.length>20)?supabase.createClient(sbU,sbK,{auth:{persistSession:true,autoRefreshToken:true}}):null;
+let AKUN=null;try{AKUN=JSON.parse(localStorage.getItem('ljk-akun'))}catch(e){}
+const KEY=KEY0+':'+(AKUN?.id||'-');
+let S={id:{},bobot:[1,3,3,3],kunci:{}};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const $=s=>document.querySelector(s), f=$('#p1');
+const simpan=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+for(let n=5;n<=40;n+=5)f.jumlah.add(new Option(n+' soal',n));
+f.jumlah.value=40;
+for(const [k,v] of Object.entries(S.id))if(f[k]&&k!='sekolah')f[k].value=v;
+// kelas ditulis romawi diubah ke angka latin: IX A -> 9A, VIII-B -> 8B
+const ROMAWI={I:1,II:2,III:3,IV:4,V:5,VI:6,VII:7,VIII:8,IX:9,X:10,XI:11,XII:12};
+const normKelas=t=>{const s=String(t||'').toUpperCase().replace(/KELAS/g,'').replace(/[\s.\-_/]+/g,'');
+  return s.replace(/^(XII|XI|X|IX|VIII|VII|VI|V|IV|III|II|I)(?=[A-Z]?\d*$)/,r=>ROMAWI[r])};
+function bacaForm(){S.id=Object.fromEntries(new FormData(f));const isi=S.id.kelasPil==='isi';
+  S.id.kelas=isi?normKelas(S.id.kelasIsi):S.id.kelasPil;$('#kelasIsiL').hidden=!isi;f.kelasIsi.required=isi}
+bacaForm();S.id.sekolah='SMP IT Hayatan Thayyibah';
+f.oninput=()=>{bacaForm();simpan()};
+// kelas berakhiran * berarti semua kelas pada tingkat itu, misalnya 9* = 9A, 9B, 9C ...
+const semua=()=>String(S.id.kelas).endsWith('*');
+const labelKelas=(k=S.id.kelas)=>String(k).endsWith('*')?'Kelas '+k.slice(0,-1)+' (semua)':'Kelas '+k;
+const cocokKelas=k=>semua()?rapi(k).startsWith(rapi(S.id.kelas)):rapi(k)===rapi(S.id.kelas);
+const kelasAwal=()=>semua()?'':S.id.kelas;
+
+function hitung(){
+  const per=S.id.jumlah/5, lain=S.bobot.reduce((a,b)=>a+b*per,0), sisa=100-lain;
+  S.uraian={total:sisa,perSoal:sisa/per};
+  $('#total').textContent=sisa<0?`Bobot objektif ${lain}, melebihi 100. Kurangi bobot.`
+    :`Objektif ${+lain.toFixed(2)} + uraian ${+sisa.toFixed(2)} = 100 (${per} soal uraian, pembagian nilai per soal bebas)`;
+}
+function pilihan(id,opsi,ganda,src=S.kunci){
+  return `<div class="box" data-id="${id}" data-multi="${ganda?1:''}">`+[...opsi].map(o=>
+    `<button type="button" data-v="${o}" aria-pressed="${(src[id]||'').includes(o)}">${o=='B'?'✓ Benar':o=='S'?'✗ Salah':o}</button>`).join('')+'</div>';
+}
+const urut=()=>Array.from({length:+S.id.jumlah},(_,i)=>i+1).sort((a,b)=>(a-1)%5-(b-1)%5||a-b);
+const judul=n=>n<=5?`<h3 class="t${n-1}">${TIPE[n-1]}</h3>`:'';
+function gambar(){
+  const per=S.id.jumlah/5;
+  $('#bobot').innerHTML=S.bobot.map((b,i)=>`<label>${TIPE[i]} (${per} soal)<input type="number" min="0" step="0.5" inputmode="decimal" data-i="${i}" value="${b}"></label>`).join('');
+  let h='';
+  for(const n of urut()){
+    const t=(n-1)%5;
+    h+=judul(n);
+    h+=`<div class="q t${t}"><b>${n}. ${TIPE[t]}</b>`;
+    if(t<2)h+=`<div class="row">${pilihan(n,'ABCD',t==1)}</div>`;
+    else if(t<4)for(let j=1;j<=3;j++)h+=`<div class="row"><span>${j}</span>${pilihan(n+'.'+j,t==2?'ABCD':'BS')}</div>`;
+    else h+='<div>Dinilai manual saat memeriksa</div>';
+    h+='</div>';
+  }
+  $('#kunci').innerHTML=h;hitung();
+}
+$('#bobot').oninput=e=>{S.bobot[e.target.dataset.i]=Math.max(0,+e.target.value);hitung();simpan()};
+function pilih(b,src){
+  const box=b.parentNode,id=box.dataset.id,v=b.dataset.v,old=src[id]||'';
+  src[id]=box.dataset.multi?(old.includes(v)?old.replace(v,''):[...old+v].sort().join('')):(old===v?'':v);
+  tandai(box,src);
+}
+const tandai=(box,src)=>{for(const x of box.children)x.setAttribute('aria-pressed',(src[box.dataset.id]||'').includes(x.dataset.v))};
+$('#kunci').onclick=e=>{const b=e.target.closest('button');if(b){pilih(b,S.kunci);simpan()}};
+const ids=n=>(n-1)%5<2?[String(n)]:[1,2,3].map(j=>n+'.'+j);
+// menjodohkan: angka 1234 sama dengan huruf ABCD
+const huruf=v=>String(v||'').toUpperCase().replace(/[1-4]/g,c=>'ABCD'[c-1]);
+const kosong=()=>Array.from({length:+S.id.jumlah},(_,i)=>i+1).filter(n=>(n-1)%5<4&&!ids(n).every(i=>S.kunci[i]));
+let J={},U={},foto='',aliran,hal=1;
+
+const db=new Promise((ok,no)=>{const q=indexedDB.open('ljk-c-'+(AKUN?.id||'-'),1);
+  q.onupgradeneeded=()=>q.result.createObjectStore('hasil',{keyPath:'key'});
+  q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+async function toko(mode,fn){const d=await db;return new Promise((ok,no)=>{
+  const t=d.transaction('hasil',mode),q=fn(t.objectStore('hasil'));
+  t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})}
+const ujianKey=()=>[S.id.tahun,S.id.ujian,S.id.mapel].join('|').toLowerCase();
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let REK=[],edit='',ANTRE=[],noAntre=0,draftId='',jalan=0;
+async function jumlah(){try{const a=(await toko('readonly',o=>o.getAll())),k=a.filter(x=>x.key.startsWith(ujianKey()+'|')&&cocokKelas(x.ujian?.kelas||''));
+  $('#jml').textContent=`${labelKelas()}: ${k.length} lembar tersimpan. Belum terkirim (semua ujian): ${a.filter(x=>!x.sinkron).length}`;
+  REK=k.sort((x,y)=>x.nama.localeCompare(y.nama));
+  $('#rekap').innerHTML=REK.map((x,i)=>`<div class="row"><button type="button" class="btn" style="margin:0;flex:1" data-i="${i}">${esc(x.nama)}${x.nomor?' ('+esc(x.nomor)+')':''} &middot; nilai ${bulat(+x.nilai)} &middot; ${x.sinkron?'terkirim':'belum terkirim'}</button>${x.sinkron?'':`<button type="button" class="btn" style="margin:0;width:auto;padding:12px 14px;color:var(--pen);border-color:var(--pen)" data-h="${i}">Hapus</button>`}</div>`).join('')||'<p>Belum ada lembar.</p>'}
+  catch(e){$('#jml').textContent='Penyimpanan HP tidak bisa dibuka di browser ini.'}}
+function bukaLembar(r){
+  matikan();draftId='';J=r.jawaban||{};U=r.uraian||{};foto=r.foto;edit=r.key;kelasFoto='';
+  $('#img').src=foto;$('#nama').value=r.nama;$('#nomor').value=r.nomor;$('#kelasS').value=r.ujian?.kelas||'';$('#baca').textContent='Memeriksa lembar tersimpan. Ubah bila perlu, lalu simpan lagi.';
+  $('#kamera').hidden=true;$('#review').hidden=false;$('#next').hidden=false;lembar();
+  document.querySelectorAll('[data-u]').forEach(x=>{if(U[x.dataset.u]!==undefined)x.value=U[x.dataset.u]});
+  total();sisaUraian();scrollTo(0,0);
+}
+async function hapusLembar(x){
+  if(sibuk){alert('Sedang mengirim ke Google Sheet. Tunggu selesai, lalu coba lagi.');return false}
+  if(x.sinkron){alert('Lembar ini sudah terkirim ke Sheet, jadi tidak bisa dihapus dari sini.');return false}
+  if(!confirm(`Hapus lembar ${x.nama}? Foto dan jawabannya hilang dan tidak bisa dibatalkan.`))return false;
+  try{await toko('readwrite',o=>o.delete(x.key));if(edit===x.key)nyalakan();await jumlah();info('Lembar '+x.nama+' dihapus.');return true}
+  catch(e){alert('Gagal menghapus. Coba lagi.');return false}
+}
+$('#rekap').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.h!==undefined)return hapusLembar(REK[b.dataset.h]);
+  if(!$('#review').hidden&&!confirm('Lembar yang sedang dibuka belum disimpan. Ganti?'))return;
+  bukaLembar(REK[b.dataset.i])};
+const KOLOM=['key','waktu','sekolah','tahun','ujian','mapel','kelas','nomor','nama','nilai','foto','jawaban','uraian','skor'];
+const DRIVE='https://www.googleapis.com/drive/v3/files',SHEET='https://sheets.googleapis.com/v4/spreadsheets/';
+let tiket=null,berkas={},sibuk=false;
+try{tiket=JSON.parse(sessionStorage.getItem('ljk-tiket'))}catch(e){}
+const aktif=()=>tiket&&tiket.id===AKUN?.id&&tiket.habis>Date.now()+60000;
+const info=t=>{$('#status').textContent=t;$('#status2').textContent=t};
+const tombolMasuk=()=>{$('#masuk2').hidden=$('#masuk3').hidden=!!aktif()};
+async function api(url,opsi={}){
+  const q=await fetch(url,{...opsi,headers:{Authorization:'Bearer '+tiket.token,...opsi.headers},signal:AbortSignal.timeout(60000)});
+  if(q.status==401){tiket=null;throw new Error('sesi habis, sambungkan akun lagi')}
+  const j=await q.json();if(!q.ok)throw new Error(j.error?.message||q.status);return j;
+}
+const kirimJson=(url,data,method='POST')=>api(url,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+async function cari(jenis,name,mimeType){
+  const q=`appProperties has { key='ljk' and value='${jenis}' } and trashed=false`;
+  const a=await api(DRIVE+'?orderBy=createdTime&fields=files(id)&q='+encodeURIComponent(q));
+  if(a.files[0])return {id:a.files[0].id,baru:false};
+  const b=await kirimJson(DRIVE,{name,mimeType,appProperties:{ljk:jenis}});return {id:b.id,baru:true};
+}
+async function siapkan(){
+  const sh=await cari('sheet','Koreksi LJK','application/vnd.google-apps.spreadsheet');
+  const cek=await api(SHEET+sh.id+'/values/A1');
+  if(!cek.values)await kirimJson(SHEET+sh.id+'/values/A1?valueInputOption=RAW',{values:[KOLOM]},'PUT');
+  const fd=await cari('foto','Foto Koreksi LJK','application/vnd.google-apps.folder');
+  berkas={sheet:sh.id,folder:fd.id};
+}
+async function unggah(r){
+  const meta={name:[r.ujian.kelas,r.ujian.mapel,r.nama,r.waktu].join('_')+'.jpg',parents:[berkas.folder]};
+  const isi=new Blob(['--batas\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n',JSON.stringify(meta),
+    '\r\n--batas\r\nContent-Type: image/jpeg\r\n\r\n',await (await fetch(r.foto)).blob(),'\r\n--batas--']);
+  const f=await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink',
+    {method:'POST',headers:{'Content-Type':'multipart/related; boundary=batas'},body:isi});
+  const dasar=SHEET+berkas.sheet+'/values/',k=await api(dasar+'A:A');
+  const i=(k.values||[]).findIndex(x=>x[0]===r.key),u=r.ujian;
+  const baris=[r.key,new Date(r.waktu).toLocaleString('id-ID'),u.sekolah||'',u.tahun,u.ujian,u.mapel,u.kelas,r.nomor,r.nama,+r.nilai,f.webViewLink,
+    JSON.stringify(r.jawaban),JSON.stringify(r.uraian),JSON.stringify(r.skor)];
+  if(i<0)return kirimJson(dasar+'A1:append?valueInputOption=RAW',{values:[baris]});
+  const lama=(await api(dasar+'K'+(i+1))).values?.[0]?.[0]?.match(/[-\w]{25,}/);
+  await kirimJson(dasar+'A'+(i+1)+'?valueInputOption=RAW',{values:[baris]},'PUT');
+  if(lama)await kirimJson(DRIVE+'/'+lama[0],{trashed:true},'PATCH').catch(()=>{});
+}
+async function sinkron(saring=()=>true){
+  tombolMasuk();
+  if(sibuk)return;
+  if(!aktif())return info('Data aman di HP. Sambungkan akun Google untuk mengirim.');
+  sibuk=true;
+  try{
+    if(!berkas.sheet)await siapkan();
+    const dicoba=new Set();
+    for(;;){
+      const r=(await toko('readonly',o=>o.getAll())).find(x=>!x.sinkron&&saring(x)&&!dicoba.has(x.key+x.waktu));
+      if(!r)break;
+      dicoba.add(r.key+r.waktu);info('Mengirim '+r.nama+'...');await unggah(r);
+      const kini=await toko('readonly',o=>o.get(r.key));
+      if(kini&&kini.waktu===r.waktu)await toko('readwrite',o=>o.put({...kini,sinkron:true}));
+      await jumlah();
+    }
+    info('Data yang dipilih sudah terkirim ke Sheet "Koreksi LJK".');
+  }catch(e){berkas={};info('Belum terkirim: '+e.message)}
+  finally{sibuk=false;tombolMasuk();if(!$('#lap').hidden)isiFilter()}
+}
+function masuk(){
+  const lapor=t=>{$('#pesanlogin').textContent=t;info(t)};
+  if(CLIENT_ID.startsWith('GANTI'))return lapor('Client ID belum diisi oleh pengelola aplikasi.');
+  // Google menolak login dari file lokal (content:// atau file://) dengan Error 400 invalid_request
+  if(location.protocol!=='https:'&&!['localhost','127.0.0.1'].includes(location.hostname))
+    return lapor('Login Google tidak bisa dari file lokal ('+location.protocol+'). Buka aplikasi lewat alamat https:// yang sudah didaftarkan di Google Cloud sebagai Authorized JavaScript origins.');
+  if(!window.google?.accounts)return lapor('Layanan Google belum termuat. Periksa internet lalu muat ulang.');
+  google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/drive.file',prompt:'select_account',
+    error_callback:()=>lapor('Login dibatalkan atau jendela diblokir.'),
+    callback:async t=>{
+      if(t.error||!google.accounts.oauth2.hasGrantedAllScopes(t,'https://www.googleapis.com/auth/drive.file'))return lapor('Izin Drive belum diberikan.');
+      try{
+        tiket={token:t.access_token,habis:Date.now()+t.expires_in*1000};
+        const {user}=await api('https://www.googleapis.com/drive/v3/about?fields=user');
+        if(AKUN&&AKUN.id!==user.permissionId&&!confirm('Ini akun berbeda. Pindah ke '+user.emailAddress+'? Lembar yang belum disimpan akan hilang.')){tiket=null;return}
+        tiket.id=user.permissionId;sessionStorage.setItem('ljk-tiket',JSON.stringify(tiket));
+        const sama=AKUN?.id===user.permissionId;
+        localStorage.setItem('ljk-akun',JSON.stringify({id:user.permissionId,email:user.emailAddress}));
+        if(sama){tombolMasuk();info('Akun tersambung. Ketuk Kirim bila rekap sudah benar.')}else location.reload();
+      }catch(e){lapor('Gagal masuk: '+e.message)}
+    }}).requestAccessToken();
+}
+$('#kirim').onclick=()=>sinkron();
+$('#kirimKelas').onclick=()=>{const u=$('#fUjian').value,k=$('#fKelas').value;if(k)sinkron(x=>gu(x)==u&&x.ujian.kelas==k)};
+$('#kirimSemua').onclick=()=>{const u=$('#fUjian').value;sinkron(x=>gu(x)==u)};
+$('#login').hidden=!!AKUN;$('main').hidden=$('nav').hidden=$('#langkah').hidden=$('#tab').hidden=!AKUN;
+if(AKUN){$('#akunatas').textContent='Masuk: '+AKUN.nama;$('#siapa').textContent='Masuk sebagai '+AKUN.nama+' ('+AKUN.email+')'}
+/* ===== Menu awal, masuk dengan PIN (Supabase) ===== */
+const USERS=[{email:'user1@example.com',nama:'User 1'},{email:'user2@example.com',nama:'User 2'},{email:'user3@example.com',nama:'User 3'}];
+let ADA_KUNCI=localStorage.getItem(KEY+':adakunci')==='1',pilihUser=null;
+const pesanLogin=t=>$('#pesanlogin').textContent=t;
+const terakhir=localStorage.getItem('ljk-terakhir');
+$('#kartu').innerHTML=USERS.map((u,i)=>`<button type="button" class="btn kartu${u.email===terakhir?' akhir':''}" data-pilih="${i}"><b>${esc(u.nama)}</b><small>${u.email}</small></button>`).join('');
+if(!sb){$('#sambung').hidden=false;$('#kartu').hidden=true}
+$('#simpansambung').onclick=()=>{
+  const u=$('#su').value.trim().replace(/\/+$/,''),k=$('#sk').value.trim();
+  if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(u)||k.length<20)return pesanLogin('Alamat atau kunci belum benar. Periksa lagi.');
+  localStorage.setItem('ljk-sambung',JSON.stringify({u,k}));location.reload();
+};
+$('#kartu').onclick=e=>{const b=e.target.closest('[data-pilih]');if(!b)return;
+  pilihUser=USERS[b.dataset.pilih];$('#kartu').hidden=true;$('#pinf').hidden=false;
+  $('#pinnama').textContent='Masukkan PIN untuk '+pilihUser.nama;$('#pin').value='';pesanLogin('');$('#pin').focus()};
+$('#pinbatal').onclick=()=>{$('#pinf').hidden=true;$('#kartu').hidden=false;pesanLogin('')};
+$('#pinf').onsubmit=async e=>{
+  e.preventDefault();
+  const pin=$('#pin').value.trim();
+  if(!/^\d{6}$/.test(pin))return pesanLogin('PIN harus 6 angka.');
+  $('#pinok').disabled=true;pesanLogin('Memeriksa PIN...');
+  let r;try{r=await sb.auth.signInWithPassword({email:pilihUser.email,password:pin})}catch(x){r={error:x}}
+  $('#pinok').disabled=false;
+  if(r.error)return pesanLogin(/invalid/i.test(r.error.message)?'PIN salah. Coba lagi.':/fetch|network/i.test(r.error.message)?'Tidak ada internet. Masuk pertama kali butuh internet.':'Gagal masuk: '+r.error.message);
+  localStorage.setItem('ljk-akun',JSON.stringify({id:r.data.user.id,email:pilihUser.email,nama:pilihUser.nama}));
+  localStorage.setItem('ljk-terakhir',pilihUser.email);location.reload();
+};
+$('#keluar').onclick=async()=>{
+  if(!confirm('Ganti user? Data di HP ini tetap tersimpan dan terbuka lagi saat Anda masuk dengan PIN.'))return;
+  try{await sb?.auth.signOut()}catch(x){}
+  localStorage.removeItem('ljk-akun');location.reload();
+};
+const tampilKunci=()=>$('#statuskunci').textContent=ADA_KUNCI?'API key Gemini sudah tersimpan di akun ini. Isi kolom di bawah hanya bila ingin menggantinya.':'API key Gemini belum tersimpan. Tempel API key lalu ketuk Simpan.';
+async function cekKunci(){
+  try{const {data,error}=await sb.rpc('ada_kunci_gemini');if(!error){ADA_KUNCI=!!data;localStorage.setItem(KEY+':adakunci',ADA_KUNCI?'1':'0')}}catch(x){}
+  tampilKunci();
+}
+$('#simpankunci').onclick=async()=>{
+  const v=$('#gkey').value.trim();
+  if(v.length<30)return $('#statuskunci').textContent='API key terlalu pendek. Tempel ulang dari Google AI Studio.';
+  if(!sb)return $('#statuskunci').textContent='Sambungan Supabase belum diatur.';
+  $('#statuskunci').textContent='Menyimpan...';
+  let r;try{r=await sb.rpc('simpan_kunci_gemini',{k:v})}catch(x){r={error:x}}
+  if(r.error)return $('#statuskunci').textContent='Gagal menyimpan: '+r.error.message;
+  $('#gkey').value='';ADA_KUNCI=true;localStorage.setItem(KEY+':adakunci','1');
+  $('#statuskunci').textContent='API key tersimpan. Kolom sudah dikosongkan dan key tidak bisa dibaca kembali dari aplikasi.';
+};
+tampilKunci();
+// pastikan sesi masih ada; bila offline, tetap lanjut memakai data di HP
+if(AKUN&&sb)sb.auth.getSession().then(({data,error})=>{
+  if(error)return;
+  if(!data.session||data.session.user.id!==AKUN.id){localStorage.removeItem('ljk-akun');location.reload()}else cekKunci();
+}).catch(()=>{});
+tombolMasuk();
+function matikan(){aliran?.getTracks().forEach(t=>t.stop());aliran=null}
+async function nyalakan(){
+  edit='';draftId='';matikan();$('#kamera').hidden=false;$('#review').hidden=true;$('#next').hidden=true;$('#pesan').textContent='';scrollTo(0,0);
+}
+function kecilkan(src,w,h,rot){
+  // LJK selalu berdiri: foto yang melebar (landscape) otomatis diputar 90 derajat ke kiri
+  if(rot===undefined)rot=w>h?-90:0;
+  const k=Math.min(1,2000/Math.max(w,h)),sw=Math.round(w*k),sh=Math.round(h*k),miring=Math.abs(rot)%180==90,
+    c=document.createElement('canvas');c.width=miring?sh:sw;c.height=miring?sw:sh;
+  const g=c.getContext('2d');g.translate(c.width/2,c.height/2);g.rotate(rot*Math.PI/180);
+  g.drawImage(src,-sw/2,-sh/2,sw,sh);return c.toDataURL('image/jpeg',.78);
+}
+// putar manual bila arah otomatis keliru: -90 = ke kiri, 90 = ke kanan
+function putar(der){
+  const ini=foto,i=new Image();
+  i.onload=()=>{
+    if(ini!==foto)return;
+    foto=kecilkan(i,i.width,i.height,der);$('#img').src=foto;
+    const x=ANTRE.find(a=>a.id===draftId);if(x)x.foto=foto;
+    $('#baca').textContent='Foto diputar. Ketuk Baca ulang dengan AI agar terbaca sesuai posisi baru.';
+  };
+  i.src=ini;
+}
+function ambil(src,w,h){
+  foto=kecilkan(src,w,h);
+  edit='';draftId='';matikan();J={};U={};$('#img').src=foto;$('#nama').value=$('#nomor').value='';$('#kelasS').value=kelasAwal();
+  $('#kamera').hidden=true;$('#review').hidden=false;$('#next').hidden=false;lembar();scrollTo(0,0);bacaIdentitas();
+}
+const MODEL='gemini-3.8-flash';
+let kelasFoto='';
+const rapi=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+// validasi jawaban hasil baca AI sesuai tipe soal
+const sah=(n,v)=>{
+  const t=(n-1)%5;v=t==2?huruf(v):String(v||'').toUpperCase();v=v.replace(/[^ABCDS]/g,'');
+  if(t==0||t==2)return /^[ABCD]$/.test(v)?v:'';
+  if(t==1)return /^[ABCD]{1,4}$/.test(v)?[...new Set(v)].sort().join(''):'';
+  if(t==3)return /^[BS]$/.test(v)?v:'';
+  return '';
+};
+// satu panggilan AI: baca identitas dan jawaban dari satu foto. Mengembalikan null bila dibatalkan.
+let aiCache={u:'',v:''};
+function untukAI(url){
+  if(aiCache.u===url)return Promise.resolve(aiCache.v);
+  return new Promise(ok=>{const i=new Image();
+    i.onload=()=>{try{
+      const k=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');
+      c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);
+      const g=c.getContext('2d');g.filter='grayscale(1) contrast(1.3) brightness(1.08)';g.drawImage(i,0,0,c.width,c.height);
+      const v=c.toDataURL('image/jpeg',.72);aiCache={u:url,v};ok(v)}catch(e){ok(url)}};
+    i.onerror=()=>ok(url);i.src=url});
+}
+async function panggilAI(dataUrl,batal,lapor){
+  const jml=+S.id.jumlah;
+  const perintah='Ini foto lembar jawaban siswa (halaman potret; bila sedikit miring atau terbalik, tetap baca sesuai isi lembar). Tugas 1: baca tulisan tangan pada bagian identitas, cukup tiga: nama, nomor (Nomor Peserta), kelas (misalnya 9A; bila ditulis angka romawi seperti IX A, tulis dengan angka latin 9A). Abaikan isian identitas lainnya. '+
+    `Tugas 2: baca jawaban yang ditandai siswa. Jumlah soal ${jml}. Soal tersusun per baris berisi 5 nomor. Tipe soal nomor n ditentukan oleh n mod 5: `+
+    'sisa 1 = pilihan ganda (empat kotak A B C D, kotak yang dipilih diberi silang X sehingga hurufnya tertutup; jawabannya adalah huruf kotak yang tertutup silang); '+
+    'sisa 2 = PG kompleks (sama seperti pilihan ganda tetapi boleh beberapa kotak disilang); '+
+    'sisa 3 = menjodohkan (tabel Pernyataan 1, 2, 3 dengan satu huruf A sampai D atau satu angka 1 sampai 4 di kolom Jawaban; angka sama dengan huruf: 1=A, 2=B, 3=C, 4=D, tulis jawabannya sebagai huruf); '+
+    'sisa 4 = benar salah (tabel Pernyataan 1, 2, 3; siswa memberi tanda centang/ceklis ✓ untuk Benar dan tanda silang X untuk Salah; tulis "B" untuk centang dan "S" untuk silang; bila siswa menulis huruf B atau S, pakai huruf itu); '+
+    'sisa 0 = isian singkat (abaikan, jangan dibaca). '+
+    'Balas hanya objek JSON dengan kunci nama, nomor, kelas, jawaban. Isi jawaban berupa objek: untuk pilihan ganda dan PG kompleks kuncinya nomor soal, contoh "1":"B" dan "2":"AC" (huruf berurutan tanpa pemisah); '+
+    'untuk menjodohkan dan benar salah kuncinya "nomor.baris", contoh "3.1":"B","3.2":"C","3.3":"A","4.1":"B","4.2":"S","4.3":"B". '+
+    'Isi "" jika kosong, tidak terbaca, ragu, atau silangnya dicoret. Jangan menebak.';
+  const gambar=await untukAI(dataUrl);
+  if(batal())return null;
+  if(!sb)throw new Error('sambungan Supabase belum diatur');
+  const {data:d,error}=await sb.functions.invoke('baca-ljk',{body:{gambar:gambar.split(',')[1],jumlah:jml}});
+  if(batal())return null;
+  if(error){
+    let m=error.message||'gagal menghubungi server';
+    if(error.name==='FunctionsFetchError')m='tidak ada koneksi internet';
+    else try{const j=await error.context.json();m=j?.galat||j?.message||m;if(j?.kode==='tanpa_kunci'){ADA_KUNCI=false;tampilKunci()}}catch(x){}
+    throw new Error(m);
+  }
+  const jw=d.jawaban&&typeof d.jawaban==='object'?d.jawaban:{},J2={};
+  for(let n=1;n<=jml;n++){if((n-1)%5==4)continue;
+    for(const i of ids(n)){const v=sah(n,jw[i]);if(v)J2[i]=v}}
+  return {d,J:J2};
+}
+const pesanBaca=(d,isi)=>`Terbaca: kelas ${normKelas(d.kelas)||'-'}. ${isi} jawaban terisi otomatis.`+
+  (d.kelas&&!cocokKelas(normKelas(d.kelas))?` PERHATIAN: pengaturan ujian untuk ${labelKelas()}.`:'')+' Cocokkan dengan foto.';
+async function bacaIdentitas(timpa){
+  const info=t=>$('#baca').textContent=t,k=ADA_KUNCI,ini=foto;kelasFoto='';
+  if(!k)return info('Simpan API key Gemini di bagian Akun (halaman 1) agar identitas dan jawaban terbaca otomatis.');
+  if(timpa&&Object.keys(J).length&&!confirm('Jawaban yang sudah terisi akan diganti hasil baca ulang. Lanjutkan?'))return;
+  info('Membaca identitas dan jawaban...');
+  try{
+    const r=await panggilAI(ini,()=>ini!==foto,info);
+    if(!r||ini!==foto)return;
+    const d=r.d;
+    for(const [id,v] of [['nama',d.nama],['nomor',d.nomor]])if(v&&!$('#'+id).value)$('#'+id).value=String(v).trim();
+    kelasFoto=normKelas(d.kelas);if(kelasFoto)$('#kelasS').value=kelasFoto;
+    // baca ulang mengganti semua jawaban, bacaan pertama hanya mengisi yang masih kosong
+    let isi=0;if(timpa)J={};
+    for(const i in r.J)if(!J[i]){J[i]=r.J[i];isi++}
+    document.querySelectorAll('#jawab .box').forEach(x=>tandai(x,J));total();
+    info(pesanBaca(d,isi));
+  }catch(e){if(ini===foto)info('Gagal membaca otomatis: '+e.message+'. Isi manual.')}
+}
+$('#kelasS').onchange=e=>e.target.value=normKelas(e.target.value);
+$('#bacaulang').onclick=()=>bacaIdentitas(true);
+
+/* ===== Upload banyak foto LJK: antrean dibaca AI satu per satu, lalu diperiksa guru ===== */
+const NAMA_STATUS={menunggu:'menunggu',membaca:'membaca...',siap:'siap diperiksa',gagal:'gagal baca, isi manual'};
+function gambarAntre(){
+  const n=ANTRE.length;
+  $('#antre').innerHTML=n?`<h2>Antrean upload (${n})</h2><p>Ketuk satu lembar untuk memeriksa lalu simpan. Lembar berikutnya terbuka otomatis setelah disimpan.</p>`+
+    ANTRE.map(x=>`<div class="row"><button type="button" class="btn" style="margin:0;flex:1" data-a="${x.id}"${x.status=='menunggu'||x.status=='membaca'?' disabled':''}>${esc(x.nama||'Foto '+x.no)} &middot; ${NAMA_STATUS[x.status]}</button><button type="button" class="btn" style="margin:0;width:auto;padding:12px 14px;color:var(--pen);border-color:var(--pen)" data-b="${x.id}">Buang</button></div>`).join(''):'';
+}
+function tampilReview(){
+  $('#img').src=foto;$('#kamera').hidden=true;$('#review').hidden=false;$('#next').hidden=false;lembar();
+  document.querySelectorAll('[data-u]').forEach(x=>{if(U[x.dataset.u]!==undefined)x.value=U[x.dataset.u]});scrollTo(0,0);
+}
+function bukaDraft(x){
+  matikan();draftId=x.id;edit='';J=x.J;U=x.U;foto=x.foto;kelasFoto=x.kelasFoto||'';
+  $('#nama').value=x.nama;$('#nomor').value=x.nomor;$('#kelasS').value=x.kelasFoto||kelasAwal();$('#baca').textContent=x.pesan||'';tampilReview();
+}
+function simpanDraft(){
+  const x=ANTRE.find(a=>a.id===draftId);
+  if(x){x.J=J;x.U=U;x.nama=$('#nama').value;x.nomor=$('#nomor').value;x.kelasFoto=normKelas($('#kelasS').value);x.status='siap'}
+}
+async function proses(){
+  if(jalan>=2)return;jalan++;
+  try{for(;;){
+    const x=ANTRE.find(a=>a.status=='menunggu');if(!x)break;
+    x.status='membaca';gambarAntre();
+    try{
+      if(!ADA_KUNCI){x.status='siap';x.pesan='API key Gemini belum disimpan. Isi nama dan jawaban secara manual.'}
+      else{
+        const r=await panggilAI(x.foto,()=>!ANTRE.includes(x),()=>{});
+        if(r){x.nama=String(r.d.nama||'').trim();x.nomor=String(r.d.nomor||'').trim();x.kelasFoto=normKelas(r.d.kelas);
+          x.J=r.J;x.status='siap';x.pesan=pesanBaca(r.d,Object.keys(r.J).length)}
+        await new Promise(ok=>setTimeout(ok,500));
+      }
+    }catch(e){x.status='gagal';x.pesan='Gagal membaca otomatis: '+e.message+'. Isi manual atau ketuk Baca ulang dengan AI.'}
+    gambarAntre();
+  }}finally{jalan--}
+}
+const muatFile=f=>new Promise((ok,no)=>{const i=new Image();
+  i.onload=()=>{try{ok(kecilkan(i,i.width,i.height))}catch(e){no(e)}finally{URL.revokeObjectURL(i.src)}};
+  i.onerror=()=>no(new Error('foto tidak bisa dibuka'));i.src=URL.createObjectURL(f)});
+$('#banyak').onchange=async e=>{
+  const fs=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,'id',{numeric:true}));e.target.value='';
+  let gagal=0;
+  for(const f of fs){
+    try{const url=await muatFile(f);noAntre++;
+      ANTRE.push({id:noAntre,no:noAntre,foto:url,nama:'',nomor:'',J:{},U:{},kelasFoto:'',status:'menunggu',pesan:''});
+      gambarAntre();proses()}
+    catch(x){gagal++}
+  }
+  if(gagal)alert(gagal+' foto tidak bisa dibuka dan dilewati.');
+};
+$('#antre').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.b){const x=ANTRE.find(a=>a.id==b.dataset.b);
+    if(x&&confirm('Buang foto ini dari antrean?')){ANTRE=ANTRE.filter(a=>a!==x);gambarAntre()}return}
+  const x=ANTRE.find(a=>a.id==b.dataset.a);if(x)bukaDraft(x)};
+addEventListener('beforeunload',e=>{if(ANTRE.length){e.preventDefault();e.returnValue=''}});
+$('#file').onchange=e=>{const x=e.target.files[0];if(!x)return;const i=new Image();
+  i.onload=()=>{ambil(i,i.width,i.height);URL.revokeObjectURL(i.src)};i.src=URL.createObjectURL(x);e.target.value=''};
+$('#ulang').onclick=()=>{if(confirm(draftId?'Buang lembar ini dari antrean?':'Hapus isian lembar ini dan foto ulang?')){if(draftId){ANTRE=ANTRE.filter(a=>a.id!==draftId);gambarAntre()}nyalakan()}};
+$('#foto').onclick=()=>$('#foto').classList.toggle('zoom');
+$('#putarkiri').onclick=()=>putar(-90);$('#putarkanan').onclick=()=>putar(90);
+
+const bulat=x=>Math.round(x*100)/100;
+function skor(n){
+  const t=(n-1)%5;
+  if(t==4)return U[n]||0;
+  const w=S.bobot[t],k=ids(n);
+  if(t==0)return J[n]===S.kunci[n]?w:0;
+  if(t==1){const a=[...(J[n]||'')],benar=a.filter(x=>S.kunci[n].includes(x)).length;
+    if(a.length==4&&S.kunci[n].length<4)return Math.min(1,w);
+    return w*benar/S.kunci[n].length}
+  const sama=t==2?huruf:x=>x;
+  return w*k.filter(i=>sama(J[i])===sama(S.kunci[i])).length/3;
+}
+function total(){let t=0;for(let n=1;n<=S.id.jumlah;n++){const x=skor(n);t+=x;$('#s'+n).textContent=bulat(x)}
+  return $('#nilai').textContent=Math.min(100,bulat(t))}
+function lembar(){
+  let h='';const maks=bulat(S.uraian.total);
+  for(const n of urut()){const t=(n-1)%5;
+    h+=judul(n);h+=`<div class="q t${t}"><b>${n}. ${TIPE[t]}</b> (<span id="s${n}">0</span>)`;
+    if(t==4)h+=`<input type="number" min="0" max="${maks}" step="any" inputmode="decimal" data-u="${n}" aria-label="Nilai nomor ${n}" placeholder="Nilai uraian">`;
+    else{ids(n).forEach((i,j)=>h+=`<div class="row">${t>1?`<span>${j+1}</span>`:''}${pilihan(i,t==3?'BS':'ABCD',t==1,J)}</div>`);
+      }
+    h+='</div>'}
+  $('#jawab').innerHTML=h+'<p id="sisa" role="status"></p>';total();sisaUraian();
+}
+$('#jawab').onclick=e=>{const b=e.target.closest('button');if(!b)return;pilih(b,J);total()};
+$('#jawab').oninput=e=>{const el=e.target,n=el.dataset.u;if(!n)return;
+  // jumlah semua uraian tidak boleh melebihi jatahnya
+  const lain=Object.entries(U).reduce((a,[k,v])=>k===n?a:a+v,0),batas=Math.max(0,bulat(S.uraian.total-lain));
+  if(+el.value>batas)el.value=batas;
+  if(+el.value<0)el.value=0;
+  U[n]=+el.value;total();sisaUraian()};
+function sisaUraian(){const p=$('#sisa'),jatah=bulat(S.uraian.total),pakai=bulat(Object.values(U).reduce((a,v)=>a+v,0));
+  if(p)p.textContent=`Total uraian ${pakai} dari ${jatah}. Sisa ${bulat(jatah-pakai)}.`}
+
+async function simpanLembar(){
+  const nama=$('#nama').value.trim(),nomor=$('#nomor').value.trim();
+  const kelas=normKelas($('#kelasS').value)||kelasAwal();$('#kelasS').value=kelas;
+  if(!nama)return alert('Isi nama siswa.');
+  if(!kelas)return alert('Isi kelas siswa, misalnya '+String(S.id.kelas).replace('*','A')+'.');
+  if(!cocokKelas(kelas)&&!confirm(`Kelas ${kelas} tidak termasuk ${labelKelas()} di pengaturan ujian. Tetap simpan?`))return;
+  const belum=[...document.querySelectorAll('[data-u]')].filter(x=>x.value==='').map(x=>x.dataset.u);
+  if(belum.length&&!confirm('Uraian nomor '+belum.join(', ')+' belum dinilai (dihitung 0). Simpan?'))return;
+  const key=ujianKey()+'|'+kelas.toLowerCase()+'|'+(nomor||nama).toLowerCase(),skorSoal={};
+  for(let n=1;n<=S.id.jumlah;n++)skorSoal[n]=skor(n);
+  $('#next').disabled=true;
+  try{
+    if(key!==edit&&await toko('readonly',o=>o.count(key))&&!confirm('Siswa ini sudah tersimpan. Timpa?'))return;
+    await toko('readwrite',o=>o.put({key,ujian:{...S.id,kelas},kunci:{...S.kunci},bobot:[...S.bobot],nama,nomor,jawaban:J,uraian:U,skor:skorSoal,nilai:total(),foto,waktu:Date.now(),sinkron:false}));
+    if(edit&&key!==edit)await toko('readwrite',o=>o.delete(edit));
+    if(draftId)ANTRE=ANTRE.filter(a=>a.id!==draftId);
+    draftId='';await jumlah();
+    const lanjut=ANTRE.find(a=>a.status=='siap')||ANTRE.find(a=>a.status=='gagal');
+    if(lanjut)bukaDraft(lanjut);else nyalakan();
+    gambarAntre();info('Tersimpan di HP. Periksa rekap di bawah, lalu ketuk Kirim bila sudah benar.');
+  }catch(e){alert('Gagal menyimpan. Periksa ruang penyimpanan HP lalu coba lagi.')}
+  finally{$('#next').disabled=false}
+}
+function halaman(n){hal=n;f.hidden=n!=1;$('#gs').hidden=n!=1;document.body.dataset.hal=n;$('#p2').hidden=n!=2;$('#p3').hidden=n!=3;
+  $('#back').hidden=n==1;$('#next').hidden=false;
+  $('#next').textContent=['Lanjut','Simpan dan mulai scan','Oke, simpan nilai'][n-1];scrollTo(0,0);
+  if(n==3){jumlah();nyalakan()}else matikan()}
+$('#back').onclick=()=>{
+  if(hal==3&&!$('#review').hidden){
+    if(draftId){simpanDraft();nyalakan();gambarAntre();return}
+    if(confirm('Lembar ini belum disimpan. Buang dan kembali ke scan LJK?'))nyalakan();return}
+  halaman(hal-1)};
+$('#next').onclick=()=>{
+  if(hal==1){if(!f.reportValidity())return;f.oninput();gambar();return halaman(2)}
+  if(hal==3)return simpanLembar();
+  if(S.uraian.total<0)return alert('Total bobot melebihi 100.');
+  if(kosong().length)return alert('Lengkapi kunci nomor '+kosong().join(', '));
+  simpan();halaman(3);
+};
+
+/* ===== Halaman Rekap, Unduh Nilai, dan Analisis Butir Soal ===== */
+const LIB={xlsx:'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
+  pdf:'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
+  tabel:'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js'};
+const pustaka={};
+const muat=url=>pustaka[url]||(pustaka[url]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=url;s.onload=ok;
+  s.onerror=()=>{delete pustaka[url];no(new Error('Pustaka unduhan belum termuat. Periksa internet lalu coba lagi.'))};document.head.appendChild(s)}));
+async function siapPdf(){await muat(LIB.pdf);await muat(LIB.tabel);return new window.jspdf.jsPDF()}
+const nm=t=>String(t).replace(/[^A-Za-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
+const rata=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:0;
+const sbaku=a=>{const m=rata(a);return Math.sqrt(rata(a.map(v=>(v-m)**2)))};
+const fmt=v=>v===null?'-':v.toFixed(2);
+const kategoriP=p=>p===null?'-':p<.3?'Sukar':p<=.7?'Sedang':'Mudah';
+const kategoriD=v=>v===null?'-':v>=.4?'Baik':v>=.3?'Cukup':v>=.2?'Perlu revisi':'Buruk';
+let SEMUA=[],DAFTAR=[];
+const gu=x=>[x.ujian.tahun,x.ujian.ujian,x.ujian.mapel].join('|');
+
+async function isiFilter(){
+  try{SEMUA=await toko('readonly',o=>o.getAll())}catch(e){SEMUA=[]}
+  const lama=$('#fUjian').value,peta=new Map();
+  SEMUA.forEach(x=>peta.set(gu(x),`${x.ujian.mapel} - ${x.ujian.ujian} ${x.ujian.tahun}`));
+  $('#fUjian').innerHTML=[...peta].map(([k,v])=>`<option value="${esc(k)}">${esc(v)}</option>`).join('')||'<option value="">Belum ada data</option>';
+  if(peta.has(lama))$('#fUjian').value=lama;
+  isiKelas();
+}
+function isiKelas(){
+  const lama=$('#fKelas').value,ks=[...new Set(SEMUA.filter(x=>gu(x)==$('#fUjian').value).map(x=>x.ujian.kelas))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));
+  $('#fKelas').innerHTML='<option value="">Semua kelas</option>'+ks.map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('');
+  if(ks.includes(lama))$('#fKelas').value=lama;
+  gambarLaporan();
+}
+const terpilih=()=>SEMUA.filter(x=>gu(x)==$('#fUjian').value&&(!$('#fKelas').value||x.ujian.kelas==$('#fKelas').value))
+  .sort((a,b)=>a.ujian.kelas.localeCompare(b.ujian.kelas,'id',{numeric:true})||a.nama.localeCompare(b.nama));
+
+// skor maksimal satu soal untuk lembar r (memakai bobot yang tersimpan, atau pengaturan sekarang untuk data lama)
+function maks(r,n){
+  const t=(n-1)%5,b=r.bobot||S.bobot,per=(+r.ujian.jumlah)/5;
+  return t<4?b[t]:(100-b.reduce((s,v)=>s+v*per,0))/per;
+}
+function analisis(d){
+  if(!d.length)return null;
+  const j=+d[0].ujian.jumlah,kn=d[0].kunci||S.kunci,urut=[...d].sort((a,b)=>b.nilai-a.nilai),
+    k=Math.max(1,Math.round(d.length*.27)),atas=urut.slice(0,k),bawah=urut.slice(-k),butir=[];
+  for(let n=1;n<=j;n++){
+    const t=(n-1)%5,rs=x=>{const m=maks(x,n);return m>0?Math.min(1,(x.skor?.[n]||0)/m):null},
+      ok=a=>a.map(rs).filter(v=>v!==null),sem=ok(d),p=sem.length?rata(sem):null,
+      dd=d.length>=4&&ok(atas).length&&ok(bawah).length?rata(ok(atas))-rata(ok(bawah)):null;
+    let opsi='-';
+    if(t==0){const c={A:0,B:0,C:0,D:0,'-':0};
+      d.forEach(x=>{const v=x.jawaban?.[n];c[v&&c[v]!==undefined?v:'-']++});
+      opsi='ABCD'.split('').map(o=>o+' '+c[o]+(kn[n]===o?'*':'')).join('  ')+'  kosong '+c['-']}
+    butir.push({n,tipe:TIPE[t],p,dd,kp:kategoriP(p),kd:kategoriD(dd),opsi});
+  }
+  const ni=d.map(x=>+x.nilai);
+  return {N:d.length,rata:rata(ni),maks:Math.max(...ni),min:Math.min(...ni),sd:sbaku(ni),butir};
+}
+function gambarLaporan(){
+  DAFTAR=terpilih();
+  const ni=DAFTAR.map(x=>+x.nilai),kl=$('#fKelas').value||'semua kelas',A=analisis(DAFTAR);
+  $('#ringkas').textContent=DAFTAR.length?`Kelas ${kl}: ${DAFTAR.length} siswa. Rata-rata ${bulat(rata(ni))}, tertinggi ${bulat(Math.max(...ni))}, terendah ${bulat(Math.min(...ni))}.`:'Belum ada lembar tersimpan.';
+  $('#daftar').innerHTML=DAFTAR.map((x,i)=>`<div class="q"><button type="button" class="btn" style="margin:0" data-i="${i}">${esc(x.nama)}${x.nomor?' ('+esc(x.nomor)+')':''} &middot; ${esc(x.ujian.kelas)} &middot; nilai ${bulat(+x.nilai)} &middot; ${x.sinkron?'terkirim':'belum terkirim'}</button><div hidden></div></div>`).join('');
+  $('#ketNilai').textContent=DAFTAR.length?`Yang diunduh: ${kl}, ${DAFTAR.length} siswa.`:'Belum ada data untuk diunduh.';
+  $('#ketAnalisis').textContent=A?`${A.N} siswa, rata-rata ${bulat(A.rata)}. p = tingkat kesulitan, D = daya beda.`+(A.N<4?' Daya beda butuh minimal 4 siswa.':''):'Belum ada data untuk dianalisis.';
+  $('#tabelAnalisis').innerHTML=A?'<table><tr><th>No</th><th>Tipe</th><th>p</th><th>D</th></tr>'+A.butir.map(b=>`<tr><td>${b.n}</td><td>${b.tipe}</td><td>${fmt(b.p)} ${b.kp}</td><td>${fmt(b.dd)} ${b.kd}</td></tr>`).join('')+'</table>':'';
+  document.querySelectorAll('#lap [data-unduh]').forEach(b=>b.disabled=!DAFTAR.length);
+  const u=$('#fUjian').value,kk=$('#fKelas').value,bk=SEMUA.filter(x=>gu(x)==u&&!x.sinkron),bkk=bk.filter(x=>x.ujian.kelas==kk).length;
+  $('#ringkas').textContent+=DAFTAR.length?` Belum terkirim: ${kk?bkk:bk.length}.`:'';
+  $('#kirimKelas').disabled=!kk||!bkk;$('#kirimSemua').disabled=!bk.length;
+  $('#kirimKelas').textContent=kk?`Kirim kelas ${kk} ke Google Sheet (${bkk} lembar)`:'Kirim per kelas: pilih satu kelas di atas';
+  $('#kirimSemua').textContent=`Kirim semua kelas sekaligus (${bk.length} lembar)`;
+}
+$('#daftar').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.h!==undefined){if(await hapusLembar(DAFTAR[b.dataset.h]))isiFilter();return}
+  const p=b.nextElementSibling,x=DAFTAR[b.dataset.i];
+  if(!p.innerHTML)p.innerHTML=`<img alt="Foto LJK" src="${x.foto}" style="width:100%;border-radius:10px;margin-top:8px"><p>Skor per soal: ${Object.entries(x.skor||{}).map(([n,v])=>n+': '+bulat(v)).join(', ')}</p>${x.sinkron?'':`<button type="button" class="btn" style="color:var(--pen);border-color:var(--pen)" data-h="${b.dataset.i}">Hapus lembar ini</button>`}`;
+  p.hidden=!p.hidden};
+$('#fUjian').onchange=isiKelas;$('#fKelas').onchange=gambarLaporan;
+
+function kop(doc,u,judul,kelas){
+  doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(u.sekolah||'SMP IT Hayatan Thayyibah',105,16,{align:'center'});
+  doc.setFontSize(11);doc.text(judul,105,22,{align:'center'});
+  doc.setFont('helvetica','normal');doc.setFontSize(9);
+  doc.text([`${u.ujian} - Tahun Pelajaran ${u.tahun}`,`Mata pelajaran: ${u.mapel}    Kelas: ${kelas}`+(u.guru?`    Guru: ${u.guru}`:'')],14,29);
+  return 38;
+}
+const HIJAU=[15,107,69];
+async function unduhXlsx(){
+  const d=terpilih();if(!d.length)return;
+  try{await muat(LIB.xlsx)}catch(e){return alert(e.message)}
+  const u=d[0].ujian,j=+u.jumlah,pil=$('#fKelas').value,wb=XLSX.utils.book_new();
+  const lembar=(arr,kelas)=>{
+    const a=[[u.sekolah||'SMP IT Hayatan Thayyibah'],[`${u.ujian} - Tahun Pelajaran ${u.tahun}`],
+      [`Mata pelajaran: ${u.mapel}`+(u.guru?` | Guru: ${u.guru}`:'')],[`Kelas: ${kelas}`],[],
+      ['No','Nama','Nomor peserta','Kelas','Nilai',...Array.from({length:j},(_,i)=>'Skor no '+(i+1))]];
+    arr.forEach((x,i)=>a.push([i+1,x.nama,x.nomor||'',x.ujian.kelas,+x.nilai,...Array.from({length:j},(_,q)=>bulat(x.skor?.[q+1]||0))]));
+    a.push([],['','Rata-rata','','',bulat(rata(arr.map(x=>+x.nilai)))]);
+    const ws=XLSX.utils.aoa_to_sheet(a);ws['!cols']=[{wch:5},{wch:28},{wch:14},{wch:8},{wch:8}];return ws;
+  };
+  const tambah=(nama,arr,kelas)=>XLSX.utils.book_append_sheet(wb,lembar(arr,kelas),String(nama).replace(/[\\\/?*\[\]:]/g,'_').slice(0,31)||'Sheet');
+  if(pil)tambah(pil,d,pil);
+  else{tambah('Semua kelas',d,'Semua kelas');
+    for(const k of [...new Set(d.map(x=>x.ujian.kelas))])tambah(k,d.filter(x=>x.ujian.kelas==k),k)}
+  XLSX.writeFile(wb,`Nilai_${nm(u.mapel)}_${nm(pil||'Semua_kelas')}_${nm(u.ujian)}.xlsx`);
+}
+async function unduhPdfNilai(){
+  const d=terpilih();if(!d.length)return;
+  let doc;try{doc=await siapPdf()}catch(e){return alert(e.message)}
+  const u=d[0].ujian,pil=$('#fKelas').value;
+  let y=kop(doc,u,'Daftar Nilai Siswa',pil||'Semua kelas');
+  if(!pil){
+    const ks=[...new Set(d.map(x=>x.ujian.kelas))];
+    doc.autoTable({startY:y,head:[['Kelas','Jumlah siswa','Rata-rata','Tertinggi','Terendah']],
+      body:ks.map(k=>{const n=d.filter(x=>x.ujian.kelas==k).map(x=>+x.nilai);return [k,n.length,bulat(rata(n)),bulat(Math.max(...n)),bulat(Math.min(...n))]}),
+      styles:{fontSize:9},headStyles:{fillColor:HIJAU}});
+    y=doc.lastAutoTable.finalY+8;
+  }
+  doc.autoTable({startY:y,head:[['No','Nama','Nomor peserta','Kelas','Nilai']],
+    body:d.map((x,i)=>[i+1,x.nama,x.nomor||'-',x.ujian.kelas,bulat(+x.nilai)]),
+    foot:[['','Rata-rata','','',bulat(rata(d.map(x=>+x.nilai)))]],
+    styles:{fontSize:9},headStyles:{fillColor:HIJAU},footStyles:{fillColor:[230,236,232],textColor:20}});
+  doc.save(`Nilai_${nm(u.mapel)}_${nm(pil||'Semua_kelas')}_${nm(u.ujian)}.pdf`);
+}
+async function unduhPdfAnalisis(){
+  const d=terpilih(),A=analisis(d);if(!A)return;
+  let doc;try{doc=await siapPdf()}catch(e){return alert(e.message)}
+  const u=d[0].ujian,pil=$('#fKelas').value;
+  let y=kop(doc,u,'Analisis Butir Soal',pil||'Semua kelas');
+  doc.text(`Jumlah siswa: ${A.N}    Rata-rata: ${bulat(A.rata)}    Tertinggi: ${bulat(A.maks)}    Terendah: ${bulat(A.min)}    Simpangan baku: ${bulat(A.sd)}`,14,y);
+  doc.autoTable({startY:y+4,head:[['No','Tipe','p','Kategori p','D','Kategori D','Sebaran jawaban (* kunci)']],
+    body:A.butir.map(b=>[b.n,b.tipe,fmt(b.p),b.kp,fmt(b.dd),b.kd,b.opsi]),
+    styles:{fontSize:8},headStyles:{fillColor:HIJAU},columnStyles:{6:{cellWidth:58}}});
+  y=doc.lastAutoTable.finalY+7;
+  const ket=doc.splitTextToSize('Keterangan: p = rata-rata skor soal terhadap skor maksimalnya (kurang dari 0,30 sukar; 0,30 sampai 0,70 sedang; lebih dari 0,70 mudah). D = daya beda, yaitu selisih p kelompok atas dan kelompok bawah (27% nilai tertinggi dan terendah): 0,40 ke atas baik; 0,30 sampai 0,39 cukup; 0,20 sampai 0,29 perlu revisi; kurang dari 0,20 buruk. D tidak dihitung bila siswa kurang dari 4. Nilai uraian yang belum diisi dihitung 0.',182);
+  if(y+ket.length*4>285){doc.addPage();y=20}
+  doc.setFontSize(8);doc.text(ket,14,y);
+  doc.save(`Analisis_Butir_${nm(u.mapel)}_${nm(pil||'Semua_kelas')}_${nm(u.ujian)}.pdf`);
+}
+$('#nilaiXlsx').onclick=unduhXlsx;$('#nilaiPdf').onclick=unduhPdfNilai;$('#analisisPdf').onclick=unduhPdfAnalisis;
+
+function tampil(v){
+  const scan=v=='scan';
+  $('main').hidden=$('nav').hidden=$('#langkah').hidden=!scan;$('#lap').hidden=scan;
+  document.querySelectorAll('#tab button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v));
+  for(const x of ['rekap','nilai','analisis'])$('#v'+x).hidden=v!=x;
+  if(scan){if(hal==3&&$('#review').hidden)nyalakan()}else{matikan();isiFilter()}
+  scrollTo(0,0);
+}
+document.querySelectorAll('#tab button').forEach(b=>b.onclick=()=>tampil(b.dataset.v));
+</script>
+</body>
+</html>
