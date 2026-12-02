@@ -124,6 +124,7 @@ h3{color:var(--c);margin:18px 0 8px;font-size:18px;border-bottom:3px solid var(-
 <p id="status" role="status"></p>
 <h2>Rekap lembar tersimpan</h2>
 <p>Ketuk satu lembar untuk memeriksa ulang jawaban dan nilai akhirnya.</p>
+<label id="lRekapKelas" hidden>Filter kelas<select id="fRekapKelas"></select></label>
 <div id="rekap"></div>
 <button class="btn" id="kirim" hidden>Kirim sekarang</button>
 <div id="kamera">
@@ -306,11 +307,19 @@ async function kirimKkmTunda(){
 const totalTipe=x=>{const a=[0,0,0,0,0],j=+(x.ujian?.jumlah||0);for(let n=1;n<=j;n++)a[(n-1)%5]+=+(x.skor?.[n]||0);return a.map(bulat)};
 const maksTipe=x=>{const a=[0,0,0,0,0],j=+(x.ujian?.jumlah||0);for(let n=1;n<=j;n++)a[(n-1)%5]+=maks(x,n);return a.map(bulat)};
 const barisTipe=x=>{const t=totalTipe(x);return TIPE.map((n,i)=>`${n} ${t[i]}`).join(' &middot; ')};
+const cmp=(a,b)=>String(a||'').localeCompare(String(b||''),'id',{numeric:true});
+const urutRekap=(a,b)=>{const na=a.nomor||'',nb=b.nomor||'';
+  if(!na!==!nb)return na?-1:1;
+  return cmp(na,nb)||cmp(a.ujian?.kelas,b.ujian?.kelas)||cmp(a.nama,b.nama)};
 const lencana=x=>{const k=bacaKkm(x.ujian||S.id),l=+x.nilai>=k;return ` &middot; <b style="color:${l?'var(--c4)':'var(--pen)'}">${l?'Lulus':'Remedial'}</b>`};
 let REK=[],edit='',ANTRE=[],noAntre=0,draftId='',jalan=0;
 async function jumlah(){try{const a=(await toko('readonly',o=>o.getAll())),k=a.filter(x=>x.key.startsWith(ujianKey()+'|')&&cocokKelas(x.ujian?.kelas||''));
   $('#jml').textContent=`${labelKelas()}: ${k.length} lembar tersimpan. Belum tersimpan online (semua ujian): ${a.filter(x=>!x.sinkron).length}`;
-  REK=k.sort((x,y)=>x.nama.localeCompare(y.nama));
+  const ks=[...new Set(k.map(x=>x.ujian?.kelas||''))].filter(Boolean).sort(cmp),fk=$('#fRekapKelas'),lamaK=fk.value;
+  fk.innerHTML='<option value="">Semua kelas</option>'+ks.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  if(ks.includes(lamaK))fk.value=lamaK;$('#lRekapKelas').hidden=ks.length<2;
+  REK=k.filter(x=>!fk.value||x.ujian?.kelas===fk.value).sort(urutRekap);
+  if(fk.value)$('#jml').textContent+=`. Ditampilkan kelas ${fk.value}: ${REK.length} lembar.`;
   $('#rekap').innerHTML=REK.map((x,i)=>`<div class="row"><button type="button" class="btn" style="margin:0;flex:1" data-i="${i}">${esc(x.nama)}${x.nomor?' ('+esc(x.nomor)+')':''} &middot; nilai ${bulat(+x.nilai)}${lencana(x)} &middot; ${x.sinkron?'tersimpan online':'menunggu online'}${x.foto?'':' &middot; foto tidak ada di HP'}<br><small style="opacity:.75">${barisTipe(x)}</small></button><button type="button" class="btn" style="margin:0;width:auto;padding:12px 14px;color:var(--pen);border-color:var(--pen)" data-h="${i}">Hapus</button></div>`).join('')||'<p>Belum ada lembar.</p>'}
   catch(e){$('#jml').textContent='Penyimpanan HP tidak bisa dibuka di browser ini.'}}
 function bukaLembar(r){
@@ -802,7 +811,7 @@ function isiKelas(){
   gambarLaporan();
 }
 const terpilih=()=>SEMUA.filter(x=>gu(x)==$('#fUjian').value&&(!$('#fKelas').value||x.ujian.kelas==$('#fKelas').value))
-  .sort((a,b)=>a.ujian.kelas.localeCompare(b.ujian.kelas,'id',{numeric:true})||a.nama.localeCompare(b.nama));
+  .sort(urutRekap);
 
 // skor maksimal satu soal untuk lembar r (memakai bobot yang tersimpan, atau pengaturan sekarang untuk data lama)
 function maks(r,n){
@@ -830,7 +839,7 @@ function gambarLaporan(){
   DAFTAR=terpilih();
   const kk=DAFTAR.length?bacaKkm(DAFTAR[0].ujian):KKM0,lulus=DAFTAR.filter(x=>+x.nilai>=kk).length;
   const ni=DAFTAR.map(x=>+x.nilai),kl=$('#fKelas').value||'semua kelas',A=analisis(DAFTAR);
-  $('#ringkas').textContent=DAFTAR.length?`Kelas ${kl}: ${DAFTAR.length} siswa. Rata-rata ${bulat(rata(ni))}, tertinggi ${bulat(Math.max(...ni))}, terendah ${bulat(Math.min(...ni))}. KKM ${kk}: Lulus ${lulus}, Remedial ${DAFTAR.length-lulus}.`:'Belum ada lembar tersimpan.';
+  $('#ringkas').textContent=DAFTAR.length?`Kelas ${kl}: ${DAFTAR.length} siswa. Rata-rata ${bulat(rata(ni))}, tertinggi ${bulat(Math.max(...ni))}, terendah ${bulat(Math.min(...ni))}. KKM ${kk}: Lulus ${lulus}, Remedial ${DAFTAR.length-lulus}. Urut berdasarkan nomor ujian, lalu kelas.`:'Belum ada lembar tersimpan.';
   $('#daftar').innerHTML=DAFTAR.map((x,i)=>`<div class="q"><button type="button" class="btn" style="margin:0" data-i="${i}">${esc(x.nama)}${x.nomor?' ('+esc(x.nomor)+')':''} &middot; ${esc(x.ujian.kelas)} &middot; nilai ${bulat(+x.nilai)}${lencana(x)} &middot; ${x.sinkron?'tersimpan online':'menunggu online'}${x.foto?'':' &middot; foto tidak ada di HP'}<br><small style="opacity:.75">${barisTipe(x)}</small></button><div hidden></div></div>`).join('');
   $('#ketNilai').textContent=DAFTAR.length?`Yang diunduh: ${kl}, ${DAFTAR.length} siswa.`:'Belum ada data untuk diunduh.';
   $('#ketAnalisis').textContent=A?`${A.N} siswa, rata-rata ${bulat(A.rata)}. p = tingkat kesulitan, D = daya beda.`+(A.N<4?' Daya beda butuh minimal 4 siswa.':''):'Belum ada data untuk dianalisis.';
@@ -900,7 +909,7 @@ async function unduhXlsx(){
   const tambah=(nama,arr,kelas)=>XLSX.utils.book_append_sheet(wb,lembar(arr,kelas),String(nama).replace(/[\\\/?*\[\]:]/g,'_').slice(0,31)||'Sheet');
   if(pil)tambah(pil,d,pil);
   else{tambah('Semua kelas',d,'Semua kelas');
-    for(const k of [...new Set(d.map(x=>x.ujian.kelas))])tambah(k,d.filter(x=>x.ujian.kelas==k),k)}
+    for(const k of [...new Set(d.map(x=>x.ujian.kelas))].sort(cmp))tambah(k,d.filter(x=>x.ujian.kelas==k),k)}
   XLSX.writeFile(wb,`Nilai_${nm(u.mapel)}_${nm(pil||'Semua_kelas')}_${nm(u.ujian)}.xlsx`);
 }
 async function unduhPdfNilai(){
@@ -910,7 +919,7 @@ async function unduhPdfNilai(){
   const kk=bacaKkm(u);
   let y=kop(doc,u,'Daftar Nilai Siswa',pil||'Semua kelas');doc.text(`KKM: ${kk}`,14,36);
   if(!pil){
-    const ks=[...new Set(d.map(x=>x.ujian.kelas))];
+    const ks=[...new Set(d.map(x=>x.ujian.kelas))].sort(cmp);
     doc.autoTable({startY:y,head:[['Kelas','Jumlah siswa','Rata-rata','Tertinggi','Terendah','Lulus','Remedial']],
       body:ks.map(k=>{const n=d.filter(x=>x.ujian.kelas==k).map(x=>+x.nilai);return [k,n.length,bulat(rata(n)),bulat(Math.max(...n)),bulat(Math.min(...n)),n.filter(v=>v>=kk).length,n.filter(v=>v<kk).length]}),
       styles:{fontSize:9},headStyles:{fillColor:HIJAU}});
@@ -1002,7 +1011,7 @@ async function hapusFotoUjian(){
   $('#ketFoto').textContent=`${aman.length} foto dihapus dari HP.`+(tahan?` ${tahan} foto dipertahankan karena lembarnya belum tersimpan online.`:'');
 }
 $('#nilaiXlsx').onclick=unduhXlsx;$('#nilaiPdf').onclick=unduhPdfNilai;$('#nilaiCsv').onclick=unduhCsv;
-$('#fotoZip').onclick=unduhFotoZip;$('#hapusFoto').onclick=hapusFotoUjian;$('#analisisPdf').onclick=unduhPdfAnalisis;$('#analisisXlsx').onclick=unduhXlsxAnalisis;$('#hitungUlang').onclick=hitungUlang;
+$('#fotoZip').onclick=unduhFotoZip;$('#hapusFoto').onclick=hapusFotoUjian;$('#analisisPdf').onclick=unduhPdfAnalisis;$('#analisisXlsx').onclick=unduhXlsxAnalisis;$('#hitungUlang').onclick=hitungUlang;$('#fRekapKelas').onchange=jumlah;
 
 function tampil(v){
   const scan=v=='scan';
