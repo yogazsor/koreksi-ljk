@@ -157,6 +157,8 @@ h3{color:var(--c);margin:18px 0 8px;font-size:18px;border-bottom:3px solid var(-
 <div id="vrekap" hidden>
 <h2>Rekap LJK tersimpan</h2>
 <p id="ringkas" role="status"></p>
+<button type="button" class="btn" id="hitungUlang" data-unduh>Hitung ulang nilai</button>
+<p id="ketHitung" role="status">Menghitung ulang nilai semua lembar pada ujian dan kelas yang dipilih, memakai jawaban, kunci, dan bobot yang tersimpan.</p>
 <div id="daftar"></div>
 <h2>Penyimpanan online</h2>
 <p id="status2" role="status"></p>
@@ -640,17 +642,18 @@ $('#foto').onclick=()=>$('#foto').classList.toggle('zoom');
 $('#putarkiri').onclick=()=>putar(-90);$('#putarkanan').onclick=()=>putar(90);
 
 const bulat=x=>Math.round(x*100)/100;
-function skor(n){
-  const t=(n-1)%5;
-  if(t==4)return U[n]||0;
-  const w=S.bobot[t],k=ids(n);
-  if(t==0)return J[n]===S.kunci[n]?w:0;
-  if(t==1){const a=[...(J[n]||'')],kn=S.kunci[n]||'',benar=a.filter(x=>kn.includes(x)).length,salah=a.length-benar;
-    // setiap pilihan salah mengurangi satu pilihan benar; skor tidak di bawah 0
-    return kn.length?w*Math.max(0,benar-salah)/kn.length:0}
+function skorRekam(r,n){
+  const t=(n-1)%5,Jw=r.jawaban||{},K=r.kunci||{};
+  if(t==4)return +(r.uraian?.[n]||0);
+  const w=r.bobot[t],k=ids(n);
+  if(t==0)return Jw[n]===K[n]?w:0;
+  if(t==1){const a=[...(Jw[n]||'')],kn=K[n]||'',benar=a.filter(x=>kn.includes(x)).length;
+    // proporsional: bobot dibagi rata per kunci, pilihan salah tidak mengurangi
+    return kn.length?w*benar/kn.length:0}
   const sama=t==2?huruf:x=>x;
-  return w*k.filter(i=>sama(J[i])===sama(S.kunci[i])).length/3;
+  return w*k.filter(i=>sama(Jw[i])===sama(K[i])).length/3;
 }
+function skor(n){return skorRekam({jawaban:J,kunci:S.kunci,bobot:S.bobot,uraian:U},n)}
 function total(){let t=0;const pt=[0,0,0,0,0];for(let n=1;n<=S.id.jumlah;n++){const x=skor(n);t+=x;pt[(n-1)%5]+=x;$('#s'+n).textContent=bulat(x);const mk=$('#m'+n);if(mk){const st=statusSoal(n,J,S.kunci);mk.textContent=st&&st.teks?' '+st.teks:''}}
   const ptp=$('#perTipe');if(ptp){const per=S.id.jumlah/5;ptp.innerHTML=TIPE.slice(0,4).map((tp,i)=>`${tp}: ${bulat(pt[i])} dari ${bulat(S.bobot[i]*per)}`).join('<br>')}
   return $('#nilai').textContent=Math.min(100,bulat(t))}
@@ -765,7 +768,7 @@ async function ambilOnline(){
   return hasil.map(r=>{const u=r.ujian||{},kk=u.kunci||{};
     return {key:r.kunci_lokal,nama:r.nama,nomor:r.nomor||'',nilai:+r.nilai,jawaban:r.jawaban||{},uraian:r.rincian?.uraian||{},
       skor:r.rincian?.skor||{},waktu:r.rincian?.waktu||0,kunci:kk.kunci||{},bobot:kk.bobot&&kk.bobot.length?kk.bobot:null,sinkron:true,foto:'',
-      ujian:{sekolah:kk.sekolah||'SMP IT Hayatan Thayyibah',tahun:u.tahun,ujian:u.ujian,mapel:u.mapel,kelas:r.kelas,jumlah:u.jumlah,guru:kk.guru||'',tanggal:kk.tanggal||'',kkm:+kk.kkm||0}}});
+      ujian:{sekolah:kk.sekolah||'SMP IT Hayatan Thayyibah',tahun:u.tahun,ujian:u.ujian,mapel:u.mapel,kelas:r.kelas,jumlah:u.jumlah,guru:kk.guru||'',tanggal:kk.tanggal||'',kkm:+kk.kkm||0,kelasPil:u.kelas||r.kelas}}});
 }
 async function muatSemua(){
   let lokal=[];try{lokal=await toko('readonly',o=>o.getAll())}catch(e){}
@@ -837,6 +840,28 @@ function gambarLaporan(){
   $('#ringkas').textContent+=DAFTAR.length&&bk?` Belum tersimpan online: ${bk}.`:'';tampilSinkron();
   const ada=DAFTAR.filter(x=>x.foto),mb=ada.reduce((t,x)=>t+x.foto.length*.75,0)/1e6;
   $('#ketFoto').textContent=DAFTAR.length?`Foto di HP ini untuk pilihan di atas: ${ada.length} dari ${DAFTAR.length} lembar (±${mb.toFixed(1)} MB).`+(ada.length<DAFTAR.length?' Sisanya tidak ada fotonya di HP ini.':''):'Belum ada data.';
+}
+async function hitungUlang(){
+  const d=terpilih(),ket=$('#ketHitung');if(!d.length)return;
+  if(sibuk)return alert('Sedang menyimpan online. Tunggu selesai, lalu coba lagi.');
+  const ubah=[];let lewat=0;
+  for(const r of d){
+    let dasar=r;try{dasar=(await toko('readonly',o=>o.get(r.key)))||r}catch(e){}
+    if(!dasar.bobot||dasar.bobot.length<4||!dasar.kunci){lewat++;continue}
+    const skorBaru={};let t=0;
+    for(let n=1;n<=+dasar.ujian.jumlah;n++){skorBaru[n]=skorRekam(dasar,n);t+=skorBaru[n]}
+    const nilaiBaru=Math.min(100,bulat(t));
+    const beda=Math.abs(nilaiBaru-+dasar.nilai)>0.004||Object.keys(skorBaru).some(n=>Math.abs(skorBaru[n]-(dasar.skor?.[n]||0))>0.004);
+    if(beda)ubah.push({dasar,skorBaru,nilaiBaru});
+  }
+  const catatan=lewat?` ${lewat} lembar dilewati karena bobot atau kunci tidak tersimpan.`:'';
+  if(!ubah.length){ket.textContent=`Semua nilai (${d.length-lewat} lembar) sudah sesuai rumus terbaru.`+catatan;return}
+  const contoh=ubah.slice(0,5).map(u=>`${u.dasar.nama}: ${bulat(+u.dasar.nilai)} jadi ${u.nilaiBaru}`).join('\n');
+  if(!confirm(`${ubah.length} dari ${d.length} lembar akan berubah nilainya.\n\n${contoh}${ubah.length>5?'\n...':''}\n\nLanjutkan? Perubahan ikut dikirim ke penyimpanan online.`))return;
+  try{for(const u of ubah)await toko('readwrite',o=>o.put({...u.dasar,skor:u.skorBaru,nilai:u.nilaiBaru,sinkron:false}))}
+  catch(e){ket.textContent='Gagal menyimpan ke HP. Coba lagi.';return}
+  await jumlah();ket.textContent=`${ubah.length} lembar dihitung ulang.`+catatan;
+  sinkron();isiFilter();
 }
 $('#daftar').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.h!==undefined){if(await hapusLembar(DAFTAR[b.dataset.h]))isiFilter();return}
@@ -977,7 +1002,7 @@ async function hapusFotoUjian(){
   $('#ketFoto').textContent=`${aman.length} foto dihapus dari HP.`+(tahan?` ${tahan} foto dipertahankan karena lembarnya belum tersimpan online.`:'');
 }
 $('#nilaiXlsx').onclick=unduhXlsx;$('#nilaiPdf').onclick=unduhPdfNilai;$('#nilaiCsv').onclick=unduhCsv;
-$('#fotoZip').onclick=unduhFotoZip;$('#hapusFoto').onclick=hapusFotoUjian;$('#analisisPdf').onclick=unduhPdfAnalisis;$('#analisisXlsx').onclick=unduhXlsxAnalisis;
+$('#fotoZip').onclick=unduhFotoZip;$('#hapusFoto').onclick=hapusFotoUjian;$('#analisisPdf').onclick=unduhPdfAnalisis;$('#analisisXlsx').onclick=unduhXlsxAnalisis;$('#hitungUlang').onclick=hitungUlang;
 
 function tampil(v){
   const scan=v=='scan';
