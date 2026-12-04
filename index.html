@@ -185,6 +185,9 @@ h3{color:var(--c);margin:18px 0 8px;font-size:18px;border-bottom:3px solid var(-
 <button type="button" class="btn" id="kirimUlang" hidden>Kirim sekarang</button>
 </div>
 <div id="vnilai" hidden>
+<h2>Review nilai per kelas</h2>
+<p>Periksa dulu sebelum mengunduh. Isi dan urutannya sama dengan file unduhan (nomor ujian, lalu kelas). Ketuk judul kelas untuk membuka atau menutup.</p>
+<div id="reviewNilai"></div>
 <h2>Unduh nilai siswa</h2>
 <p id="ketNilai" role="status"></p>
 <button type="button" class="btn" id="nilaiXlsx" data-unduh>Unduh nilai (xlsx)</button>
@@ -990,13 +993,26 @@ function analisis(d){
   const ni=d.map(x=>+x.nilai);
   return {N:d.length,rata:rata(ni),maks:Math.max(...ni),min:Math.min(...ni),sd:sbaku(ni),butir};
 }
+function gambarReview(){
+  const box=$('#reviewNilai');
+  if(!DAFTAR.length){box.textContent='Belum ada data untuk direview.';return}
+  const kk=bacaKkm(DAFTAR[0].ujian),mt=maksTipe(DAFTAR[0]),per=new Map();
+  DAFTAR.forEach(x=>{const k=x.ujian.kelas||'-';per.set(k,[...(per.get(k)||[]),x])});
+  const th=['No','Nama','Nomor',...TIPE,'Nilai','Ket.'].map(t=>`<th>${esc(t)}</th>`).join('');
+  box.innerHTML=`<p>KKM ${kk}. Skor maksimal: ${TIPE.map((t,i)=>`${esc(t)} ${mt[i]}`).join(', ')}.</p>`+[...per.keys()].sort(cmp).map(k=>{
+    const d=per.get(k),ni=d.map(x=>+x.nilai),lulus=d.filter(x=>+x.nilai>=kk).length,tt=d.map(totalTipe);
+    const rows=d.map((x,i)=>{const l=+x.nilai>=kk;
+      return `<tr><td>${i+1}</td><td>${esc(x.nama)}${x.milik===false?' <small>(guru lain)</small>':''}</td><td>${esc(x.nomor||'-')}</td>${totalTipe(x).map(v=>`<td>${v}</td>`).join('')}<td><b>${bulat(+x.nilai)}</b></td><td style="color:${l?'var(--c4)':'var(--pen)'}">${l?'Lulus':'Remedial'}</td></tr>`}).join('');
+    const rt=TIPE.map((_,i)=>`<th>${bulat(rata(tt.map(v=>v[i])))}</th>`).join('');
+    return `<details open><summary style="font-weight:700;cursor:pointer;margin-top:10px">Kelas ${esc(k)}: ${d.length} siswa, rata-rata ${bulat(rata(ni))}, tertinggi ${bulat(Math.max(...ni))}, terendah ${bulat(Math.min(...ni))}. Lulus ${lulus}, Remedial ${d.length-lulus}</summary><div class="tbl"><table><tr>${th}</tr>${rows}<tr><th></th><th>Rata-rata</th><th></th>${rt}<th>${bulat(rata(ni))}</th><th></th></tr></table></div></details>`}).join('');
+}
 function gambarLaporan(){
   DAFTAR=terpilih();
   const kk=DAFTAR.length?bacaKkm(DAFTAR[0].ujian):KKM0,lulus=DAFTAR.filter(x=>+x.nilai>=kk).length;
   const ni=DAFTAR.map(x=>+x.nilai),kl=$('#fKelas').value||'semua kelas',A=analisis(DAFTAR);
   $('#ringkas').textContent=DAFTAR.length?`Kelas ${kl}: ${DAFTAR.length} siswa. Rata-rata ${bulat(rata(ni))}, tertinggi ${bulat(Math.max(...ni))}, terendah ${bulat(Math.min(...ni))}. KKM ${kk}: Lulus ${lulus}, Remedial ${DAFTAR.length-lulus}. Urut berdasarkan nomor ujian, lalu kelas.${DAFTAR.some(x=>x.milik===false)?` ${DAFTAR.filter(x=>x.milik===false).length} lembar milik guru lain (hanya lihat).`:''}`:'Belum ada lembar tersimpan.';
   $('#daftar').innerHTML=DAFTAR.map((x,i)=>`<div class="q"><button type="button" class="btn" style="margin:0" data-i="${i}">${esc(x.nama)}${x.nomor?' ('+esc(x.nomor)+')':''} &middot; ${esc(x.ujian.kelas)} &middot; nilai ${bulat(+x.nilai)}${lencana(x)} &middot; ${x.sinkron?'tersimpan online':'menunggu online'}${x.foto?'':' &middot; foto tidak ada di HP'}${x.milik===false?' &middot; oleh '+esc(x.ujian.guru||'guru lain'):''}<br><small style="opacity:.75">${barisTipe(x)}</small></button><div hidden></div></div>`).join('');
-  $('#ketNilai').textContent=DAFTAR.length?`Yang diunduh: ${kl}, ${DAFTAR.length} siswa.`:'Belum ada data untuk diunduh.';
+  $('#ketNilai').textContent=DAFTAR.length?`Yang diunduh: ${kl}, ${DAFTAR.length} siswa.`:'Belum ada data untuk diunduh.';gambarReview();
   $('#ketAnalisis').textContent=A?`${A.N} siswa, rata-rata ${bulat(A.rata)}. p = tingkat kesulitan, D = daya beda.`+(A.N<4?' Daya beda butuh minimal 4 siswa.':''):'Belum ada data untuk dianalisis.';
   $('#tabelAnalisis').innerHTML=A?'<table><tr><th>No</th><th>Tipe</th><th>Skor maks</th><th>p</th><th>Kategori p</th><th>D</th><th>Kategori D</th></tr>'+A.butir.map(b=>`<tr><td>${b.n}</td><td>${b.tipe}</td><td>${b.mk}</td><td>${fmt(b.p)}</td><td>${b.kp}</td><td>${fmt(b.dd)}</td><td>${b.kd}</td></tr>`).join('')+'</table>':'';
   document.querySelectorAll('#lap [data-unduh]').forEach(b=>b.disabled=!DAFTAR.length);
