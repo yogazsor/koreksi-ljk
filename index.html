@@ -122,11 +122,6 @@ h3{color:var(--c);margin:18px 0 8px;font-size:18px;border-bottom:3px solid var(-
 <section id="p3" hidden>
 <p id="jml"></p>
 <p id="status" role="status"></p>
-<h2>Rekap lembar tersimpan</h2>
-<p>Ketuk satu lembar untuk memeriksa ulang jawaban dan nilai akhirnya.</p>
-<label id="lRekapKelas" hidden>Filter kelas<select id="fRekapKelas"></select></label>
-<div id="rekap"></div>
-<button class="btn" id="kirim" hidden>Kirim sekarang</button>
 <div id="kamera">
 <p id="pesan" role="status"></p>
 <label class="btn" id="jepret">Ambil foto<input id="file" type="file" accept="image/*" capture="environment" hidden></label>
@@ -147,6 +142,11 @@ h3{color:var(--c);margin:18px 0 8px;font-size:18px;border-bottom:3px solid var(-
 <p>Nilai <span id="nilai">0</span></p>
 <button class="btn" id="ulang">Foto ulang</button>
 </div>
+<h2>Rekap lembar tersimpan</h2>
+<p>Ketuk satu lembar untuk memeriksa ulang jawaban dan nilai akhirnya.</p>
+<label id="lRekapKelas" hidden>Filter kelas<select id="fRekapKelas"></select></label>
+<div id="rekap"></div>
+<button class="btn" id="kirim" hidden>Kirim sekarang</button>
 </section>
 </main>
 <section id="lap" hidden>
@@ -285,7 +285,7 @@ async function toko(mode,fn){const d=await db;return new Promise((ok,no)=>{
   t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})}
 const ujianKey=()=>[S.id.tahun,S.id.ujian,S.id.mapel].join('|').toLowerCase();
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const KKM0=75,kkmKey=u=>[u.tahun,u.ujian,u.mapel].join('|').toLowerCase();
+const KKM0=75,kkmKey=u=>[u.tahun,u.ujian,u.mapel].map(v=>String(v??'').trim()).join('|').toLowerCase();
 const bacaKkm=u=>{try{const v=+JSON.parse(localStorage.getItem('ljk-kkm')||'{}')[kkmKey(u)];return isFinite(v)&&v>0?v:KKM0}catch(e){return KKM0}};
 const simpanKkm=(u,v)=>{try{const m=JSON.parse(localStorage.getItem('ljk-kkm')||'{}');m[kkmKey(u)]=v;localStorage.setItem('ljk-kkm',JSON.stringify(m))}catch(e){}};
 const ketLulus=(n,k)=>+n>=k?'Lulus':'Remedial';
@@ -296,7 +296,7 @@ const setTunda=m=>{try{localStorage.setItem('ljk-kkm-tunda',JSON.stringify(m))}c
 async function kirimKkm(u,v){
   if(!sb||!AKUN)throw new Error('belum tersambung');
   const {data:ss}=await sb.auth.getSession();if(!ss.session)throw new Error('belum masuk');
-  const {data,error}=await sb.from('ujian').select('id,kunci').eq('tahun',String(u.tahun).trim()).eq('ujian',String(u.ujian).trim()).eq('mapel',String(u.mapel).trim());
+  const {data,error}=await sb.from('ujian').select('id,kunci').eq('tahun',String(u.tahun).trim()).eq('ujian',String(u.ujian).trim()).eq('mapel',String(u.mapel).trim()).eq('user_id',AKUN.id);
   if(error)throw error;
   for(const r of data){const {error:e}=await sb.from('ujian').update({kunci:{...(r.kunci||{}),kkm:v}}).eq('id',r.id);if(e)throw e}
 }
@@ -330,6 +330,7 @@ function bukaLembar(r){
   total();sisaUraian();scrollTo(0,0);
 }
 async function hapusLembar(x){
+  if(x.milik===false){alert('Lembar ini milik guru lain, hanya bisa dilihat.');return false}
   if(sibuk){alert('Sedang menyimpan online. Tunggu selesai, lalu coba lagi.');return false}
   if(!confirm(`Hapus lembar ${x.nama}? Foto dan jawabannya hilang, termasuk dari penyimpanan online, dan tidak bisa dibatalkan.`))return false;
   try{await toko('readwrite',o=>o.delete(x.key));setHapus([...antreHapus(),x.key]);if(edit===x.key)nyalakan();await jumlah();info('Lembar '+x.nama+' dihapus.');sinkron();return true}
@@ -751,7 +752,7 @@ const CARA=[
 $('#isiCara').innerHTML=CARA.map(([j,t])=>`<p><b>${esc(j)}</b><br>${esc(t)}</p>`).join('');
 const kategoriD=v=>v===null?'-':v>=.4?'Baik':v>=.3?'Cukup':v>=.2?'Perlu revisi':'Buruk';
 let SEMUA=[],DAFTAR=[];
-const gu=x=>[x.ujian.tahun,x.ujian.ujian,x.ujian.mapel].join('|');
+const gu=x=>[x.ujian.tahun,x.ujian.ujian,x.ujian.mapel].map(v=>String(v??'').trim().toLowerCase()).join('|');
 
 const perkecilFoto=(url,maks=1400,q=.7)=>new Promise(ok=>{
   if(!url)return ok('');
@@ -769,13 +770,13 @@ async function ambilOnline(){
   if(!sb||!AKUN)throw new Error('belum tersambung');
   const hasil=[];
   for(let dari=0;;dari+=1000){
-    const {data,error}=await sb.from('lembar').select('kunci_lokal,nama,nomor,kelas,jawaban,nilai,rincian,ujian(tahun,ujian,mapel,kelas,jumlah,kunci)')
+    const {data,error}=await sb.from('lembar').select('user_id,kunci_lokal,nama,nomor,kelas,jawaban,nilai,rincian,ujian(tahun,ujian,mapel,kelas,jumlah,kunci)')
       .order('dibuat').order('id').range(dari,dari+999);
     if(error)throw error;
     hasil.push(...data);if(data.length<1000)break;
   }
   return hasil.map(r=>{const u=r.ujian||{},kk=u.kunci||{};
-    return {key:r.kunci_lokal,nama:r.nama,nomor:r.nomor||'',nilai:+r.nilai,jawaban:r.jawaban||{},uraian:r.rincian?.uraian||{},
+    return {key:r.user_id&&r.user_id!==AKUN.id?r.user_id+'|'+r.kunci_lokal:r.kunci_lokal,milik:!r.user_id||r.user_id===AKUN.id,nama:r.nama,nomor:r.nomor||'',nilai:+r.nilai,jawaban:r.jawaban||{},uraian:r.rincian?.uraian||{},
       skor:r.rincian?.skor||{},waktu:r.rincian?.waktu||0,kunci:kk.kunci||{},bobot:kk.bobot&&kk.bobot.length?kk.bobot:null,sinkron:true,foto:'',
       ujian:{sekolah:kk.sekolah||'SMP IT Hayatan Thayyibah',tahun:u.tahun,ujian:u.ujian,mapel:u.mapel,kelas:r.kelas,jumlah:u.jumlah,guru:kk.guru||'',tanggal:kk.tanggal||'',kkm:+kk.kkm||0,kelasPil:u.kelas||r.kelas}}});
 }
@@ -785,12 +786,12 @@ async function muatSemua(){
   let online=null;try{online=await ambilOnline()}catch(e){}
   if(!online){$('#sumber').textContent='Tidak ada internet atau belum tersambung: menampilkan data yang ada di HP ini.';return lokal}
   const tunda=tundaKkm();
-  online.forEach(x=>{const k=kkmKey(x.ujian);if(x.ujian.kkm>0&&!tunda[k]&&kkmLokal(x.ujian)!==x.ujian.kkm)simpanKkm(x.ujian,x.ujian.kkm)});
+  online.forEach(x=>{const k=kkmKey(x.ujian);if(!(x.ujian.kkm>0)||tunda[k])return;if(x.milik?kkmLokal(x.ujian)!==x.ujian.kkm:kkmLokal(x.ujian)==null)simpanKkm(x.ujian,x.ujian.kkm)});
   const petaLokal=new Map(lokal.map(x=>[x.key,x])),ada=new Set();
   const hasil=online.map(x=>{const l=petaLokal.get(x.key);ada.add(x.key);
     return l&&!l.sinkron?l:{...x,foto:l?.foto||''}});
   lokal.forEach(l=>{if(!ada.has(l.key))hasil.push(l)});
-  $('#sumber').textContent='Data dari Supabase, diperbarui '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+'.';
+  $('#sumber').textContent='Data dari Supabase, diperbarui '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+'.'+(hasil.some(x=>x.milik===false)?' Termasuk lembar guru lain (hanya lihat).':'');
   return hasil;
 }
 let tokenMuat=0;
@@ -839,8 +840,8 @@ function gambarLaporan(){
   DAFTAR=terpilih();
   const kk=DAFTAR.length?bacaKkm(DAFTAR[0].ujian):KKM0,lulus=DAFTAR.filter(x=>+x.nilai>=kk).length;
   const ni=DAFTAR.map(x=>+x.nilai),kl=$('#fKelas').value||'semua kelas',A=analisis(DAFTAR);
-  $('#ringkas').textContent=DAFTAR.length?`Kelas ${kl}: ${DAFTAR.length} siswa. Rata-rata ${bulat(rata(ni))}, tertinggi ${bulat(Math.max(...ni))}, terendah ${bulat(Math.min(...ni))}. KKM ${kk}: Lulus ${lulus}, Remedial ${DAFTAR.length-lulus}. Urut berdasarkan nomor ujian, lalu kelas.`:'Belum ada lembar tersimpan.';
-  $('#daftar').innerHTML=DAFTAR.map((x,i)=>`<div class="q"><button type="button" class="btn" style="margin:0" data-i="${i}">${esc(x.nama)}${x.nomor?' ('+esc(x.nomor)+')':''} &middot; ${esc(x.ujian.kelas)} &middot; nilai ${bulat(+x.nilai)}${lencana(x)} &middot; ${x.sinkron?'tersimpan online':'menunggu online'}${x.foto?'':' &middot; foto tidak ada di HP'}<br><small style="opacity:.75">${barisTipe(x)}</small></button><div hidden></div></div>`).join('');
+  $('#ringkas').textContent=DAFTAR.length?`Kelas ${kl}: ${DAFTAR.length} siswa. Rata-rata ${bulat(rata(ni))}, tertinggi ${bulat(Math.max(...ni))}, terendah ${bulat(Math.min(...ni))}. KKM ${kk}: Lulus ${lulus}, Remedial ${DAFTAR.length-lulus}. Urut berdasarkan nomor ujian, lalu kelas.${DAFTAR.some(x=>x.milik===false)?` ${DAFTAR.filter(x=>x.milik===false).length} lembar milik guru lain (hanya lihat).`:''}`:'Belum ada lembar tersimpan.';
+  $('#daftar').innerHTML=DAFTAR.map((x,i)=>`<div class="q"><button type="button" class="btn" style="margin:0" data-i="${i}">${esc(x.nama)}${x.nomor?' ('+esc(x.nomor)+')':''} &middot; ${esc(x.ujian.kelas)} &middot; nilai ${bulat(+x.nilai)}${lencana(x)} &middot; ${x.sinkron?'tersimpan online':'menunggu online'}${x.foto?'':' &middot; foto tidak ada di HP'}${x.milik===false?' &middot; oleh '+esc(x.ujian.guru||'guru lain'):''}<br><small style="opacity:.75">${barisTipe(x)}</small></button><div hidden></div></div>`).join('');
   $('#ketNilai').textContent=DAFTAR.length?`Yang diunduh: ${kl}, ${DAFTAR.length} siswa.`:'Belum ada data untuk diunduh.';
   $('#ketAnalisis').textContent=A?`${A.N} siswa, rata-rata ${bulat(A.rata)}. p = tingkat kesulitan, D = daya beda.`+(A.N<4?' Daya beda butuh minimal 4 siswa.':''):'Belum ada data untuk dianalisis.';
   $('#tabelAnalisis').innerHTML=A?'<table><tr><th>No</th><th>Tipe</th><th>p</th><th>Kategori p</th><th>D</th><th>Kategori D</th></tr>'+A.butir.map(b=>`<tr><td>${b.n}</td><td>${b.tipe}</td><td>${fmt(b.p)}</td><td>${b.kp}</td><td>${fmt(b.dd)}</td><td>${b.kd}</td></tr>`).join('')+'</table>':'';
@@ -853,8 +854,9 @@ function gambarLaporan(){
 async function hitungUlang(){
   const d=terpilih(),ket=$('#ketHitung');if(!d.length)return;
   if(sibuk)return alert('Sedang menyimpan online. Tunggu selesai, lalu coba lagi.');
-  const ubah=[];let lewat=0;
+  const ubah=[];let lewat=0,lain=0;
   for(const r of d){
+    if(r.milik===false){lain++;continue}
     let dasar=r;try{dasar=(await toko('readonly',o=>o.get(r.key)))||r}catch(e){}
     if(!dasar.bobot||dasar.bobot.length<4||!dasar.kunci){lewat++;continue}
     const skorBaru={};let t=0;
@@ -863,8 +865,8 @@ async function hitungUlang(){
     const beda=Math.abs(nilaiBaru-+dasar.nilai)>0.004||Object.keys(skorBaru).some(n=>Math.abs(skorBaru[n]-(dasar.skor?.[n]||0))>0.004);
     if(beda)ubah.push({dasar,skorBaru,nilaiBaru});
   }
-  const catatan=lewat?` ${lewat} lembar dilewati karena bobot atau kunci tidak tersimpan.`:'';
-  if(!ubah.length){ket.textContent=`Semua nilai (${d.length-lewat} lembar) sudah sesuai rumus terbaru.`+catatan;return}
+  const catatan=(lewat?` ${lewat} lembar dilewati karena bobot atau kunci tidak tersimpan.`:'')+(lain?` ${lain} lembar milik guru lain tidak diubah.`:'');
+  if(!ubah.length){ket.textContent=`Semua nilai (${d.length-lewat-lain} lembar) sudah sesuai rumus terbaru.`+catatan;return}
   const contoh=ubah.slice(0,5).map(u=>`${u.dasar.nama}: ${bulat(+u.dasar.nilai)} jadi ${u.nilaiBaru}`).join('\n');
   if(!confirm(`${ubah.length} dari ${d.length} lembar akan berubah nilainya.\n\n${contoh}${ubah.length>5?'\n...':''}\n\nLanjutkan? Perubahan ikut dikirim ke penyimpanan online.`))return;
   try{for(const u of ubah)await toko('readwrite',o=>o.put({...u.dasar,skor:u.skorBaru,nilai:u.nilaiBaru,sinkron:false}))}
@@ -875,7 +877,7 @@ async function hitungUlang(){
 $('#daftar').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.h!==undefined){if(await hapusLembar(DAFTAR[b.dataset.h]))isiFilter();return}
   const p=b.nextElementSibling,x=DAFTAR[b.dataset.i];
-  if(!p.innerHTML)p.innerHTML=`${x.foto?`<img alt="Foto LJK" src="${x.foto}" style="width:100%;border-radius:10px;margin-top:8px">`:'<p>Foto lembar ini tidak ada di HP ini.</p>'}${tabelSalah(x)}<p>Skor per soal: ${Object.entries(x.skor||{}).map(([n,v])=>n+': '+bulat(v)).join(', ')}</p><button type="button" class="btn" style="color:var(--pen);border-color:var(--pen)" data-h="${b.dataset.i}">Hapus lembar ini</button>`;
+  if(!p.innerHTML)p.innerHTML=`${x.foto?`<img alt="Foto LJK" src="${x.foto}" style="width:100%;border-radius:10px;margin-top:8px">`:'<p>Foto lembar ini tidak ada di HP ini.</p>'}${tabelSalah(x)}<p>Skor per soal: ${Object.entries(x.skor||{}).map(([n,v])=>n+': '+bulat(v)).join(', ')}</p>${x.milik===false?'<p>Lembar ini milik guru lain, hanya bisa dilihat.</p>':`<button type="button" class="btn" style="color:var(--pen);border-color:var(--pen)" data-h="${b.dataset.i}">Hapus lembar ini</button>`}`;
   p.hidden=!p.hidden};
 $('#fUjian').onchange=isiKelas;$('#fKelas').onchange=gambarLaporan;
 let tKkm=0;
@@ -883,7 +885,7 @@ $('#kkm').oninput=()=>{const v=parseFloat($('#kkm').value),u=SEMUA.find(x=>gu(x)
   simpanKkm(u.ujian,v);gambarLaporan();
   const m=tundaKkm();m[kkmKey(u.ujian)]={u:{tahun:u.ujian.tahun,ujian:u.ujian.ujian,mapel:u.ujian.mapel},v};setTunda(m);
   $('#kkmInfo').textContent='Menyimpan KKM online...';clearTimeout(tKkm);
-  tKkm=setTimeout(async()=>{await kirimKkmTunda();$('#kkmInfo').textContent=Object.keys(tundaKkm()).length?'KKM tersimpan di HP, menunggu online. Akan dikirim otomatis.':'KKM tersimpan online.'},800)};
+  tKkm=setTimeout(async()=>{await kirimKkmTunda();$('#kkmInfo').textContent=Object.keys(tundaKkm()).length?'KKM tersimpan di HP, menunggu online. Akan dikirim otomatis.':SEMUA.some(x=>x.milik!==false&&gu(x)==$('#fUjian').value)?'KKM tersimpan online.':'KKM tersimpan di HP ini saja, karena akun ini belum punya lembar pada ujian ini.'},800)};
 
 function kop(doc,u,judul,kelas){
   doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(u.sekolah||'SMP IT Hayatan Thayyibah',105,16,{align:'center'});
